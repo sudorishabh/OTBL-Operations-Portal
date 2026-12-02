@@ -29,6 +29,7 @@ import { expenseMutationRouter } from "./routers/expense/expense.mutation.route"
 import { sharePointQueryRouter } from "./routers/sharepoint/sharepoint.query.route";
 import { sharePointMutationRouter } from "./routers/sharepoint/sharepoint.mutation.route";
 import { dashboardQueryRouter } from "./routers/dashboard/dashboard.query.route";
+import { recordCodeQueryRouter } from "./routers/record-code/record-code.query.route";
 import { publicProcedure } from "./middleware";
 
 export const appRouter = router({
@@ -82,6 +83,8 @@ export const appRouter = router({
   sharePointMutation: sharePointMutationRouter,
 
   dashboardQuery: dashboardQueryRouter,
+
+  recordCodeQuery: recordCodeQueryRouter,
 });
 
 export type AppRouter = typeof appRouter;

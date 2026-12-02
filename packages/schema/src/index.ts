@@ -33,6 +33,9 @@ import * as contractOrderTypes from "./contract-order/contract-order.type";
 import * as vendorSchemas from "./vendor/vendor.schema";
 import * as vendorTypes from "./vendor/vendor.type";
 
+import * as recordCodeSchemas from "./record-code/record-code.schema";
+import * as recordCodeTypes from "./record-code/record-code.type";
+
 import * as validators from "./validators";
 
 export {
@@ -59,5 +62,7 @@ export {
   contractOrderTypes,
   vendorSchemas,
   vendorTypes,
+  recordCodeSchemas,
+  recordCodeTypes,
   validators,
 };
