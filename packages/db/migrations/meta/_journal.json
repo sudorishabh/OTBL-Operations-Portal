@@ -372,6 +372,13 @@
       "when": 1796216605761,
       "tag": "0052_record_created_by",
       "breakpoints": true
+    },
+    {
+      "idx": 53,
+      "version": "5",
+      "when": 1796249033134,
+      "tag": "0053_activity_log",
+      "breakpoints": true
     }
   ]
 }
