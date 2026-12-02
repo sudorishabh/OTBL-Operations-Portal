@@ -64,7 +64,10 @@ const OfficeDetailsCard = ({ details }: { details: OfficeDetails }) => {
               )}
               <span className='inline-flex items-center gap-1.5'>
                 <CalendarDays className='size-3.5 shrink-0 text-gray-400' />
-                Added {formatDate(office.created_at)}
+                Added
+                {office.created_by_name &&
+                  ` by ${office.created_by_name} ·`}{" "}
+                {formatDate(office.created_at)}
               </span>
             </div>
           </div>
