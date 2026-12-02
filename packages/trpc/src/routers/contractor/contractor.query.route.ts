@@ -505,6 +505,7 @@ export const contractorQueryRouter = router({
           ctx.db
             .select({
               id: jobOrderTable.id,
+              code: jobOrderTable.code,
               jo_number: jobOrderTable.jo_number,
               installation_name: jobOrderTable.installation_name,
               location: jobOrderTable.location,
@@ -808,6 +809,7 @@ export const contractorQueryRouter = router({
                   item_description: contractOrderItemTable.description,
                   item_unit: contractOrderItemTable.unit,
                   job_order_id: jobOrderTable.id,
+                  job_order_code: jobOrderTable.code,
                   jo_number: jobOrderTable.jo_number,
                 })
                 .from(e)

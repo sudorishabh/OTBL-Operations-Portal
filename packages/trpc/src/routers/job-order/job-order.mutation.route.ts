@@ -1,12 +1,13 @@
 import { and, count, eq, inArray } from "drizzle-orm";
 import { schema } from "@pkg/db";
-import { constants } from "@pkg/utils";
+import { CODE_PREFIX, constants } from "@pkg/utils";
 import { jobOrderSchemas, type jobOrderTypes } from "@pkg/schema";
 import { router } from "../../trpc";
 import { protectedProcedure } from "../../core";
 import { assertOfficeMember } from "../../helper/office-permissions";
 import { businessRule, fromDatabaseError, notFound } from "../../errors";
 import { handleMutation } from "../../helper/typed-handler";
+import { nextCode } from "../../helper/record-code";
 import type { TrpcContext } from "../../context";
 import { syncRestorationCompletion } from "../restoration/restoration-row";
 
@@ -180,17 +181,28 @@ export const jobOrderMutationRouter = router({
       handleMutation(async ({ input, ctx }) => {
         await assertManagesRestoration(ctx, input.work_order_site_id);
 
-        // Its vendors are chosen once it exists, with setJobOrderVendors.
+        // Its vendors are chosen once it exists, with setJobOrderVendors. It
+        // is numbered in the transaction that adds it, so two job orders
+        // added at once can't take the same code.
         try {
-          const [result] = await ctx.db.insert(jobOrderTable).values({
-            ...jobOrderValues(input),
-            work_order_site_id: input.work_order_site_id,
-            documents: [],
-            invoices: [],
-            created_by: Number(ctx.user!.sub),
+          const { id, code } = await ctx.db.transaction(async (tx) => {
+            const code = await nextCode(
+              tx,
+              jobOrderTable,
+              CODE_PREFIX.JOB_ORDER,
+            );
+            const [result] = await tx.insert(jobOrderTable).values({
+              ...jobOrderValues(input),
+              code,
+              work_order_site_id: input.work_order_site_id,
+              documents: [],
+              invoices: [],
+              created_by: Number(ctx.user!.sub),
+            });
+            return { id: Number(result.insertId), code };
           });
 
-          return { success: true, id: Number(result.insertId) };
+          return { success: true, id, code };
         } catch (error) {
           throw fromDatabaseError(error, "Creating job order");
         }
