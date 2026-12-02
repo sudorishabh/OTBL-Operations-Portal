@@ -23,6 +23,7 @@ import { handleProtectedQuery } from "../../helper/typed-handler";
 import { escapeLike } from "../../helper/escape-like";
 import { codeMatches } from "../../helper/record-code";
 import { userSchemas, userTypes } from "@pkg/schema";
+import { creatorTable } from "../../helper/created-by";
 
 const {
   userTable,
@@ -228,8 +229,10 @@ export const userQueryRouter = router({
             contact_number: userTable.contact_number,
             role: userTable.role,
             created_at: userTable.created_at,
+            created_by_name: creatorTable.name,
           })
           .from(userTable)
+          .leftJoin(creatorTable, eq(userTable.created_by, creatorTable.id))
           .where(userQuery)
           .limit(limit)
           .offset(offset)

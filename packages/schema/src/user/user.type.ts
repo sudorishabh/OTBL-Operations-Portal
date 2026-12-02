@@ -20,6 +20,8 @@ export type UserBaseType = {
 };
 
 export type AllUserType = UserBaseType & {
+  // Who added the user; unknown for users added before that was kept.
+  created_by_name?: string | null;
   offices: {
     id: number;
     name: string;
