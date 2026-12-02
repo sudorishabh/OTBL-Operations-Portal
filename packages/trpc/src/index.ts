@@ -30,6 +30,7 @@ import { sharePointQueryRouter } from "./routers/sharepoint/sharepoint.query.rou
 import { sharePointMutationRouter } from "./routers/sharepoint/sharepoint.mutation.route";
 import { dashboardQueryRouter } from "./routers/dashboard/dashboard.query.route";
 import { recordCodeQueryRouter } from "./routers/record-code/record-code.query.route";
+import { activityLogQueryRouter } from "./routers/activity-log/activity-log.query.route";
 import { publicProcedure } from "./middleware";
 
 export const appRouter = router({
@@ -85,6 +86,8 @@ export const appRouter = router({
   dashboardQuery: dashboardQueryRouter,
 
   recordCodeQuery: recordCodeQueryRouter,
+
+  activityLogQuery: activityLogQueryRouter,
 });
 
 export type AppRouter = typeof appRouter;
