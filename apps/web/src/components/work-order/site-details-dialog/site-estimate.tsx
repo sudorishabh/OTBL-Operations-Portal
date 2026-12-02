@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback } from "react";
 import { trpc } from "@/lib/trpc";
+import { deleteConfirmation, useConfirm } from "@/contexts/ConfirmContext";
 import { cn } from "@/lib/utils";
 import { constants } from "@pkg/utils";
 import { Calculator, Pencil } from "lucide-react";
@@ -129,6 +130,7 @@ const EstimateForm = ({
     conflictBehavior: "rename",
   });
 
+  const confirm = useConfirm();
   const deleteDocumentMutation =
     trpc.workOrderSiteMutation.deleteSiteDocument.useMutation({
       onSuccess: () => {
@@ -389,9 +391,9 @@ const EstimateForm = ({
           id: doc.document_id ?? null,
           name: `Estimate document ${index + 1}`,
         }))}
-        onRemoveExisting={(index) => {
+        onRemoveExisting={async (index) => {
           const doc = savedDocs[index];
-          if (doc && confirm("Delete this document?")) {
+          if (doc && (await confirm(deleteConfirmation("this document")))) {
             deleteDocumentMutation.mutate({ id: doc.id });
           }
         }}

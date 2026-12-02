@@ -14,6 +14,7 @@ import {
 import toast from "react-hot-toast";
 import { constants } from "@pkg/utils";
 import { trpc, type RouterOutputs } from "@/lib/trpc";
+import { deleteConfirmation, useConfirm } from "@/contexts/ConfirmContext";
 import { cn } from "@/lib/utils";
 import { useApiError } from "@/hooks/useApiError";
 import { useDebounce } from "@/hooks/useDebounce";
@@ -138,6 +139,7 @@ const ContractOrdersSection = ({ workOrderId, children }: Props) => {
   const totalOrders = firstPage?.total_orders ?? 0;
   const shownTotal = firstPage?.pagination.total ?? 0;
 
+  const confirm = useConfirm();
   const deleteOrder =
     trpc.contractOrderMutation.deleteContractOrder.useMutation({
       onSuccess: async () => {
@@ -321,8 +323,8 @@ const ContractOrdersSection = ({ workOrderId, children }: Props) => {
               type='button'
               title='Delete order'
               disabled={deleteOrder.isPending}
-              onClick={() => {
-                if (confirm(`Delete order ${order.code}?`)) {
+              onClick={async () => {
+                if (await confirm(deleteConfirmation(`order ${order.code}`))) {
                   deleteOrder.mutate({ id: order.id });
                 }
               }}

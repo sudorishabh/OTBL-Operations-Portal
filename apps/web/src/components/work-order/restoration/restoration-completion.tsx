@@ -3,6 +3,7 @@ import React, { useState } from "react";
 import toast from "react-hot-toast";
 import { FileCheck, Upload } from "lucide-react";
 import { trpc } from "@/lib/trpc";
+import { deleteConfirmation, useConfirm } from "@/contexts/ConfirmContext";
 import { useSharePointUpload } from "@/hooks/useSharePointUpload";
 import CustomButton from "@/components/shared/btn";
 import DocumentsField from "@/components/shared/documents-field";
@@ -47,6 +48,7 @@ const RestorationCompletion = ({ restoration }: Props) => {
 
   const createDocument =
     trpc.workOrderSiteMutation.createSiteDocument.useMutation();
+  const confirm = useConfirm();
   const deleteDocument =
     trpc.workOrderSiteMutation.deleteSiteDocument.useMutation({
       onSuccess: () => {
@@ -102,9 +104,9 @@ const RestorationCompletion = ({ restoration }: Props) => {
           id: doc.document_id ?? null,
           name: `Completion certificate ${index + 1}`,
         }))}
-        onRemoveExisting={(index) => {
+        onRemoveExisting={async (index) => {
           const doc = certificates[index];
-          if (doc && confirm("Delete this certificate?")) {
+          if (doc && (await confirm(deleteConfirmation("this certificate")))) {
             deleteDocument.mutate({ id: doc.id });
           }
         }}
