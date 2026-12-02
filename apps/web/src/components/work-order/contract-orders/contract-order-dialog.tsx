@@ -39,16 +39,16 @@ import {
 import RecordCode from "@/components/shared/record-code";
 import RecordCodeField from "@/components/shared/record-code-field";
 import OrderSitePicker from "./order-site-picker";
+import OrderTypePicker from "./order-type-picker";
 
 const {
   CONTRACT_ORDER_TYPE,
   CONTRACT_ORDER_ITEMS,
   GST_PERCENTAGE,
   OIL_ZAPPER,
-  contractOrderTypeOptions,
 } = constants;
 
-type OrderType = (typeof contractOrderTypeOptions)[number]["value"];
+type OrderType = (typeof CONTRACT_ORDER_TYPE)[keyof typeof CONTRACT_ORDER_TYPE];
 
 interface ItemRow {
   // Stable React key for rows not saved yet.
@@ -88,7 +88,7 @@ const newRow = (type: OrderType, siteId = ""): ItemRow => ({
 });
 
 const fieldLabel = "mb-1 block text-xs font-medium text-gray-700";
-const sectionClass = "space-y-3 border-t border-gray-100 pt-4";
+const sectionClass = "space-y-3 border-t border-gray-100 pt-5";
 
 // Each site once, in the order first given.
 const uniqueSiteIds = (rows: ItemRow[]) => [
@@ -123,8 +123,8 @@ const SectionTitle = ({
   action?: React.ReactNode;
 }) => (
   <div className='flex items-end justify-between gap-3'>
-    <div>
-      <h3 className='text-sm font-medium text-gray-900'>{title}</h3>
+    <div className='min-w-0'>
+      <h3 className='text-sm font-semibold text-gray-900'>{title}</h3>
       {description && (
         <p className='mt-0.5 text-xs text-gray-500'>{description}</p>
       )}
@@ -378,6 +378,25 @@ const ContractOrderDialog = ({
   );
   const beforeGst = totalQuantity * rate;
 
+  // What the order comes to so far, for its footer.
+  const plural = (count: number, one: string, many: string) =>
+    `${count} ${count === 1 ? one : many}`;
+  const summary = [
+    plural(chosenSiteIds.length, "site", "sites"),
+    vendors.length === 0
+      ? "no vendor yet"
+      : vendors.length === 1
+        ? vendors[0]!.name
+        : plural(vendors.length, "vendor", "vendors"),
+    isPurchase
+      ? beforeGst > 0 && formatAmount(beforeGst * (1 + gst / 100))
+      : plural(
+          rows.filter((row) => row.item && row.item !== OIL_ZAPPER.KEY).length,
+          "requirement",
+          "requirements",
+        ),
+  ].filter((part): part is string => Boolean(part));
+
   const confirm = useConfirm();
   const save = async () => {
     const order = {
@@ -511,56 +530,69 @@ const ContractOrderDialog = ({
   return (
     <DialogWindow
       title={editing ? "Edit Order" : "New Order"}
-      description='A purchase order buys oil zapper from one vendor; a sub-contract gives out work at one or more sites'
+      description='Choose the type of order, then its sites, vendor and what it covers'
       size='xl'
       heightMode='full'
       open={open}
       setOpen={(next) => {
         if (!next && !isSaving) onClose();
       }}>
-      <div className='space-y-4 py-2'>
-        <div className='grid grid-cols-1 gap-4 sm:grid-cols-3'>
-          <div>
-            <label className={fieldLabel}>Order type</label>
-            <Select
-              value={type}
-              onValueChange={(value) => changeType(value as OrderType)}>
-              <SelectTrigger className='h-9 w-full'>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {contractOrderTypeOptions.map((option) => (
-                  <SelectItem
-                    key={option.value}
-                    value={option.value}>
-                    {option.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+      <div className='space-y-5 pt-2'>
+        <section className='space-y-3'>
+          <SectionTitle
+            title='Order type'
+            description='What the order is for. The sections below follow it.'
+          />
+          <OrderTypePicker
+            value={type}
+            onChange={changeType}
+            disabled={isSaving}
+          />
+        </section>
+
+        <section className={sectionClass}>
+          <SectionTitle
+            title='Order details'
+            description="The order's code is given automatically."
+          />
+          <div className='grid grid-cols-1 gap-4 sm:grid-cols-2'>
+            {/* Given as the order is saved, and again if it changes type. */}
+            <div>
+              <RecordCodeField
+                kind={isPurchase ? "PURCHASE_ORDER" : "SUB_CONTRACT"}
+                code={
+                  editing && editing.type === type ? editing.code : undefined
+                }
+              />
+              {editing?.order_number && (
+                <p className='mt-1 text-[11px] text-gray-400'>
+                  Typed as {editing.order_number} before orders had codes
+                </p>
+              )}
+            </div>
+            <div>
+              <label className={fieldLabel}>Order date</label>
+              <DatePicker
+                value={orderDate}
+                onChange={setOrderDate}
+                aria-label='Order date'
+                className='h-9'
+              />
+            </div>
           </div>
-          {/* Given as the order is saved, and again if it changes type. */}
           <div>
-            <RecordCodeField
-              kind={isPurchase ? "PURCHASE_ORDER" : "SUB_CONTRACT"}
-              code={editing && editing.type === type ? editing.code : undefined}
+            <label className={fieldLabel}>
+              Description{" "}
+              <span className='font-normal text-gray-400'>(optional)</span>
+            </label>
+            <Textarea
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              placeholder='What the order is for, as written on it'
+              rows={2}
             />
-            {editing?.order_number && (
-              <p className='mt-1 text-[11px] text-gray-400'>
-                Typed as {editing.order_number} before orders had codes
-              </p>
-            )}
           </div>
-          <div>
-            <label className={fieldLabel}>Order date</label>
-            <DatePicker
-              value={orderDate}
-              onChange={setOrderDate}
-              aria-label='Order date'
-              className='h-9'
-            />
-          </div>
-        </div>
+        </section>
 
         {/* Who and where, picked a page at a time. */}
         <section className={sectionClass}>
@@ -792,15 +824,10 @@ const ContractOrderDialog = ({
         )}
 
         <section className={sectionClass}>
-          <div>
-            <label className={fieldLabel}>Description</label>
-            <Textarea
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              placeholder='Optional'
-              rows={2}
-            />
-          </div>
+          <SectionTitle
+            title='Documents'
+            description={`The signed ${typeLabel.toLowerCase()} and anything sent with it. Its completion documents are added from its row once the work is done.`}
+          />
           <DocumentsField
             label={`${typeLabel} documents (optional)`}
             files={files}
@@ -814,22 +841,32 @@ const ContractOrderDialog = ({
           />
         </section>
 
-        <div className='flex justify-end gap-2 border-t border-gray-100 pt-4'>
-          <CustomButton
-            type='button'
-            variant='outline'
-            text='Cancel'
-            disabled={isSaving}
-            onClick={onClose}
-          />
-          <CustomButton
-            type='button'
-            variant='primary'
-            text={editing ? "Save order" : "Add order"}
-            loading={isSaving}
-            disabled={isSaving}
-            onClick={save}
-          />
+        {/* Stays in view while the form scrolls, with what the order
+            comes to so far. */}
+        <div className='sticky -bottom-1 -mx-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-gray-100 bg-white px-4 py-3 sm:-mx-6 sm:px-6'>
+          <p className='min-w-0 text-xs text-gray-500'>
+            <span className='font-medium text-gray-800'>{typeLabel}</span>
+            {summary.map((part) => (
+              <span key={part}> · {part}</span>
+            ))}
+          </p>
+          <div className='ml-auto flex gap-2'>
+            <CustomButton
+              type='button'
+              variant='outline'
+              text='Cancel'
+              disabled={isSaving}
+              onClick={onClose}
+            />
+            <CustomButton
+              type='button'
+              variant='primary'
+              text={editing ? "Save order" : "Add order"}
+              loading={isSaving}
+              disabled={isSaving}
+              onClick={save}
+            />
+          </div>
         </div>
       </div>
     </DialogWindow>
