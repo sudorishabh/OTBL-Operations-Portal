@@ -113,29 +113,21 @@ const decimalInput =
     if (/^[0-9]*[.]?[0-9]*$/.test(e.target.value)) onChange(e.target.value);
   };
 
-// A section's heading, numbered in the order the form is filled in.
 const SectionTitle = ({
-  step,
   title,
   description,
   action,
 }: {
-  step: number;
   title: string;
   description?: string;
   action?: React.ReactNode;
 }) => (
-  <div className='flex items-start justify-between gap-3'>
-    <div className='flex min-w-0 items-start gap-2.5'>
-      <span className='mt-px flex size-5 shrink-0 items-center justify-center rounded-full bg-emerald-600 text-[11px] font-semibold text-white'>
-        {step}
-      </span>
-      <div className='min-w-0'>
-        <h3 className='text-sm font-semibold text-gray-900'>{title}</h3>
-        {description && (
-          <p className='mt-0.5 text-xs text-gray-500'>{description}</p>
-        )}
-      </div>
+  <div className='flex items-end justify-between gap-3'>
+    <div className='min-w-0'>
+      <h3 className='text-sm font-semibold text-gray-900'>{title}</h3>
+      {description && (
+        <p className='mt-0.5 text-xs text-gray-500'>{description}</p>
+      )}
     </div>
     {action}
   </div>
@@ -212,8 +204,6 @@ const ContractOrderDialog = ({
   const typeLabel = isPurchase ? "Purchase order" : "Sub-contract";
   // A purchase order, and a single-expense sub-contract, go to one vendor.
   const takesOneVendor = isPurchase || singleExpense;
-  // A purchase order has a cost section before its documents.
-  const documentsStep = isPurchase ? 6 : 5;
 
   const documentsUpload = useSharePointUpload({
     folderPath: `/WorkOrders/${workOrderId}/ContractOrders`,
@@ -550,7 +540,6 @@ const ContractOrderDialog = ({
       <div className='space-y-5 pt-2'>
         <section className='space-y-3'>
           <SectionTitle
-            step={1}
             title='Order type'
             description='What the order is for. The sections below follow it.'
           />
@@ -563,7 +552,6 @@ const ContractOrderDialog = ({
 
         <section className={sectionClass}>
           <SectionTitle
-            step={2}
             title='Order details'
             description="The order's code is given automatically."
           />
@@ -609,7 +597,6 @@ const ContractOrderDialog = ({
         {/* Who and where, picked a page at a time. */}
         <section className={sectionClass}>
           <SectionTitle
-            step={3}
             title={takesOneVendor ? "Sites and vendor" : "Sites and vendors"}
             description={
               isPurchase
@@ -644,7 +631,6 @@ const ContractOrderDialog = ({
           <>
             <section className={sectionClass}>
               <SectionTitle
-                step={4}
                 title='Oil zapper by site'
                 description={`How many ${OIL_ZAPPER.UNIT} each chosen site gets.`}
               />
@@ -701,7 +687,6 @@ const ContractOrderDialog = ({
 
             <section className={sectionClass}>
               <SectionTitle
-                step={5}
                 title='Cost'
                 description="Recorded as an oil zapper expense at each site, under the order's vendor."
               />
@@ -779,7 +764,6 @@ const ContractOrderDialog = ({
           <>
             <section className={sectionClass}>
               <SectionTitle
-                step={4}
                 title='Requirements'
                 description='What the sub-contract gives out at each of its sites, at a rate per unit. The quantity is recorded with its expenses at the site.'
               />
@@ -841,7 +825,6 @@ const ContractOrderDialog = ({
 
         <section className={sectionClass}>
           <SectionTitle
-            step={documentsStep}
             title='Documents'
             description={`The signed ${typeLabel.toLowerCase()} and anything sent with it. Its completion documents are added from its row once the work is done.`}
           />
