@@ -358,6 +358,13 @@
       "when": 1796203100236,
       "tag": "0050_job_order_codes",
       "breakpoints": true
+    },
+    {
+      "idx": 51,
+      "version": "5",
+      "when": 1796203341673,
+      "tag": "0051_operator_upload_codes",
+      "breakpoints": true
     }
   ]
 }

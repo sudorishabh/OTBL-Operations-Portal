@@ -505,6 +505,8 @@ export const workOrderSiteOperatorUploadTable = mysqlTable(
     uploaded_by_user_id: int("uploaded_by_user_id")
       .notNull()
       .references(() => userTable.id, { onDelete: "cascade" }),
+    // The upload's own code, such as UPL-0031, numbered as it is added.
+    code: varchar("code", { length: 20 }).notNull().unique(),
     description: text("description").notNull(),
     file_name: varchar("file_name", { length: 512 }),
     document_url: text("document_url").notNull(),
