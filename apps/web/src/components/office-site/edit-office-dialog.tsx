@@ -85,7 +85,7 @@ const EditOfficeDialog = () => {
       ) : (
         <Form {...form}>
           <CustomForm onSubmit={form.handleSubmit(onSubmit)}>
-            <OfficeInfoFields />
+            <OfficeInfoFields code={office.code} />
 
             <div className='flex justify-end gap-4 pt-4 border-t'>
               <CustomButton

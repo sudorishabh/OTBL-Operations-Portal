@@ -8,8 +8,8 @@ import { cn } from "@/lib/utils";
 interface Props {
   // The kind of record the form adds or changes.
   kind: recordCodeTypes.CodedRecordKind;
-  // The record's code, once it is saved. Without one, the form is adding the
-  // record, and shows the code it will get.
+  // The saved record's code, null while it loads. Left out when the form is
+  // adding the record, which then shows the code it will get.
   code?: string | null;
   // A work order's code depends on the financial year it starts in.
   startDate?: Date | string | null;
@@ -27,7 +27,7 @@ const RecordCodeField = ({
   label = "Code",
   className,
 }: Props) => {
-  const isSaved = Boolean(code);
+  const isSaved = code !== undefined;
   const startsOn = startDate ? new Date(startDate) : undefined;
   const nextCode = trpc.recordCodeQuery.getNextCode.useQuery(
     {

@@ -114,6 +114,8 @@ const UpdateClientDialog = ({ clientId }: Props) => {
           onSubmit={form.handleSubmit(onSubmit)}
           className='space-y-6 py-0 pl-0'>
           <ClientDetailsFields
+            codeKind='CLIENT'
+            code={client?.code ?? null}
             nameLabel='Client Name'
             namePlaceholder='e.g. ONGC - Jorhat'
             showParentClient

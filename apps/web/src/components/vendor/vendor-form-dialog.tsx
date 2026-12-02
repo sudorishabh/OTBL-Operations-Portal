@@ -9,6 +9,7 @@ import DialogWindow from "@/components/shared/dialog-window";
 import CustomButton from "@/components/shared/btn";
 import CustomForm from "@/components/shared/form";
 import CustomInput from "@/components/shared/input";
+import RecordCodeField from "@/components/shared/record-code-field";
 import { Form } from "@/components/ui/form";
 import { trpc } from "@/lib/trpc";
 import { saveConfirmation, useConfirm } from "@/contexts/ConfirmContext";
@@ -132,6 +133,12 @@ const VendorFormDialog = ({
       ) : (
         <Form {...form}>
           <CustomForm onSubmit={form.handleSubmit(onSubmit)}>
+            <RecordCodeField
+              kind='VENDOR'
+              code={isEdit ? (vendor?.code ?? null) : undefined}
+              className='sm:max-w-60'
+            />
+
             <CustomInput
               control={form.control}
               fieldName='name'

@@ -3,6 +3,7 @@ import React from "react";
 import { useFormContext } from "react-hook-form";
 import { Mail, Phone } from "lucide-react";
 import Input from "@/components/shared/input";
+import RecordCodeField from "@/components/shared/record-code-field";
 import ParentClientField from "./parent-client-field";
 
 // The details a main client and its branches both have.
@@ -30,6 +31,10 @@ export const EMPTY_CLIENT_DETAILS: ClientDetailsValues = {
 };
 
 interface Props {
+  // Main clients and branches are numbered apart, as MCL-0001 and CLT-0001.
+  codeKind: "MAIN_CLIENT" | "CLIENT";
+  // The saved client's code; left out when adding one.
+  code?: string | null;
   nameLabel: string;
   namePlaceholder: string;
   // A branch picks its main client; a main client has none.
@@ -39,6 +44,8 @@ interface Props {
 // The details section of the main client and branch forms, read from the
 // surrounding <Form>.
 const ClientDetailsFields = ({
+  codeKind,
+  code,
   nameLabel,
   namePlaceholder,
   showParentClient,
@@ -50,6 +57,11 @@ const ClientDetailsFields = ({
       <h3 className='border-b pb-2 text-base font-semibold text-gray-800'>
         Details
       </h3>
+      <RecordCodeField
+        kind={codeKind}
+        code={code}
+        className='sm:max-w-60'
+      />
       <div className='grid grid-cols-1 gap-4 md:grid-cols-2'>
         {showParentClient && (
           <div className='md:col-span-2'>
