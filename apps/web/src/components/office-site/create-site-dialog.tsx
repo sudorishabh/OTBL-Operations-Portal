@@ -11,6 +11,7 @@ import CustomForm from "@/components/shared/form";
 import toast from "react-hot-toast";
 import { useRouter, useSearchParams } from "next/navigation";
 import Input from "@/components/shared/input";
+import RecordCodeField from "@/components/shared/record-code-field";
 import { Building2, MapPin, Globe, Hash } from "lucide-react";
 import { useApiError } from "@/hooks/useApiError";
 import { siteSchemas, type siteTypes } from "@pkg/schema";
@@ -152,6 +153,11 @@ const CreateSiteDialog = () => {
                   </h3>
                 </div>
               )}
+
+              <RecordCodeField
+                kind='SITE'
+                code={isEditMode ? (siteData?.code ?? null) : undefined}
+              />
 
               <Input
                 control={form.control}

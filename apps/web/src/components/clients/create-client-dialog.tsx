@@ -86,6 +86,7 @@ const CreateClientDialog = () => {
           onSubmit={form.handleSubmit(onSubmit)}
           className='space-y-6 py-0 pl-0'>
           <ClientDetailsFields
+            codeKind='CLIENT'
             nameLabel='Client Name'
             namePlaceholder='e.g. ONGC - Jorhat'
             showParentClient

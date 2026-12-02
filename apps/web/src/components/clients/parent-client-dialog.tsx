@@ -148,6 +148,8 @@ const ParentClientDialog = () => {
             onSubmit={form.handleSubmit(onSubmit)}
             className='space-y-6 py-0 pl-0'>
             <ClientDetailsFields
+              codeKind='MAIN_CLIENT'
+              code={isEdit ? (parentClient?.code ?? null) : undefined}
               nameLabel='Main Client Name'
               namePlaceholder='e.g. Oil and Natural Gas Corporation Ltd'
             />

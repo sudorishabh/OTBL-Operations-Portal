@@ -6,6 +6,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Form } from "@/components/ui/form";
 import CustomButton from "@/components/shared/btn";
 import Input from "@/components/shared/input";
+import RecordCodeField from "@/components/shared/record-code-field";
 import { userSchemas, type userTypes } from "@pkg/schema";
 import { trpc } from "@/lib/trpc";
 import { saveConfirmation, useConfirm } from "@/contexts/ConfirmContext";
@@ -319,6 +320,11 @@ const CreateUpdateUserDialog = () => {
           <form
             onSubmit={form.handleSubmit(onSubmit)}
             className='space-y-4 px-3.5 py-4'>
+            <RecordCodeField
+              kind='USER'
+              code={isEditMode ? (userQuery?.code ?? null) : undefined}
+            />
+
             <Input
               control={form.control}
               fieldName='name'

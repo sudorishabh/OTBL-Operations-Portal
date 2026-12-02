@@ -50,6 +50,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { SkeletonRegion, TextLine } from "@/components/skeleton/parts";
 import PageBreadcrumbs from "@/components/shared/page-breadcrumbs";
 import RecordCode from "@/components/shared/record-code";
+import { codeAfter, useNextCode } from "@/components/shared/record-code-field";
 
 const { MAX_DOCUMENTS, PHOTO_EXTENSIONS } = constants;
 
@@ -174,6 +175,11 @@ export default function WoSiteOperatorUploadPage() {
         toast.success("Document deleted");
       },
     });
+
+  // The codes the files waiting to upload will get, one after another.
+  const nextUploadCode = useNextCode("OPERATOR_UPLOAD", {
+    enabled: pendingItems.length > 0,
+  }).data;
 
   const handleFileSelect = useCallback((file: File | null) => {
     if (file) {
@@ -474,6 +480,9 @@ export default function WoSiteOperatorUploadPage() {
                         title={item.file.name}>
                         {item.file.name}
                       </span>
+                      {nextUploadCode && (
+                        <RecordCode code={codeAfter(nextUploadCode, idx)} />
+                      )}
                       {!isBusy && (
                         <button
                           type='button'

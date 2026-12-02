@@ -43,6 +43,7 @@ import { format } from "date-fns";
 import { capitalFirstLetter } from "@pkg/utils";
 import { cn } from "@/lib/utils";
 import RecordCode from "@/components/shared/record-code";
+import RecordCodeField from "@/components/shared/record-code-field";
 import { rateLabel } from "../contract-orders/contract-order-display";
 import ExpenseActivityLines, {
   formatQty,
@@ -1036,6 +1037,10 @@ const AddExpenseDialog = ({
                 </div>
               ) : (
                 <div className='space-y-2'>
+                  <RecordCodeField
+                    kind='VENDOR'
+                    label='New contractor code'
+                  />
                   <Input
                     placeholder='Contractor name *' value={newContractorName}
                     onChange={(e) => setNewContractorName(e.target.value)}

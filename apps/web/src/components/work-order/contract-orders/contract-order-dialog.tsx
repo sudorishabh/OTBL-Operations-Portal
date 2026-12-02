@@ -3,7 +3,7 @@ import React, { useEffect, useId, useState } from "react";
 import { AlertTriangle, MapPin, Plus, Trash2 } from "lucide-react";
 import toast from "react-hot-toast";
 import { format } from "date-fns";
-import { CODE_PREFIX, constants } from "@pkg/utils";
+import { constants } from "@pkg/utils";
 import { contractOrderSchemas } from "@pkg/schema";
 import { trpc } from "@/lib/trpc";
 import { saveConfirmation, useConfirm } from "@/contexts/ConfirmContext";
@@ -37,6 +37,7 @@ import {
   type ContractOrder,
 } from "./contract-order-display";
 import RecordCode from "@/components/shared/record-code";
+import RecordCodeField from "@/components/shared/record-code-field";
 import OrderSitePicker from "./order-site-picker";
 
 const {
@@ -540,16 +541,10 @@ const ContractOrderDialog = ({
           </div>
           {/* Given as the order is saved, and again if it changes type. */}
           <div>
-            <span className={fieldLabel}>Code</span>
-            <p className='flex h-9 items-center rounded-md border border-dashed border-gray-200 bg-gray-50 px-3 text-sm text-gray-500'>
-              {editing && editing.type === type ? (
-                <span className='font-mono font-medium text-gray-900'>
-                  {editing.code}
-                </span>
-              ) : (
-                `A new ${isPurchase ? CODE_PREFIX.PURCHASE_ORDER : CODE_PREFIX.SUB_CONTRACT} code, given when saved`
-              )}
-            </p>
+            <RecordCodeField
+              kind={isPurchase ? "PURCHASE_ORDER" : "SUB_CONTRACT"}
+              code={editing && editing.type === type ? editing.code : undefined}
+            />
             {editing?.order_number && (
               <p className='mt-1 text-[11px] text-gray-400'>
                 Typed as {editing.order_number} before orders had codes

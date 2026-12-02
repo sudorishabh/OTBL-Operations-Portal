@@ -11,6 +11,7 @@ import { cn } from "@/lib/utils";
 import DialogWindow from "@/components/shared/dialog-window";
 import CustomButton from "@/components/shared/btn";
 import { Input } from "@/components/ui/input";
+import RecordCodeField from "@/components/shared/record-code-field";
 import DatePicker from "@/components/shared/date-picker";
 import JobOrderActivitiesTable, {
   toActivityEntries,
@@ -370,6 +371,14 @@ const JobOrderDialog = ({
             <FormSection
               title='Job order'
               description='As the installation manager issues it.'>
+              {/* The portal's own code, apart from the job order number. */}
+              <RecordCodeField
+                kind='JOB_ORDER'
+                code={editing ? editing.code : undefined}
+                label='Job order code'
+                className='sm:max-w-60'
+              />
+
               <div className='grid grid-cols-1 gap-4 sm:grid-cols-3'>
                 <Field label='Job order number'>
                   <Input
