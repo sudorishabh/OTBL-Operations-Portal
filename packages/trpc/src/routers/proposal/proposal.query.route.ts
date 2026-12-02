@@ -14,6 +14,7 @@ import {
   type SQL,
 } from "drizzle-orm";
 import { schema } from "@pkg/db";
+import { CODE_PREFIX } from "@pkg/utils";
 import { router } from "../../trpc";
 import { protectedProcedure } from "../../core";
 import {
@@ -28,6 +29,7 @@ import { handleQuery } from "../../helper/typed-handler";
 import { proposalSchemas } from "@pkg/schema";
 import { USER_ROLES } from "../../authorization";
 import { escapeLike } from "../../helper/escape-like";
+import { codeMatches } from "../../helper/record-code";
 import {
   batchEffectiveWorkOrderStatuses,
   sorFullyConsumedSql,
@@ -111,7 +113,12 @@ export const proposalQueryRouter = router({
             clientCond,
             search
               ? or(
-                  like(proposalTable.code, search),
+                  codeMatches(
+                    proposalTable.code,
+                    CODE_PREFIX.PROPOSAL,
+                    input.search!,
+                  ),
+                  like(proposalTable.reference_number, search),
                   like(proposalTable.title, search),
                   like(workOrderTable.code, search),
                   like(workOrderTable.purchase_order_code, search),

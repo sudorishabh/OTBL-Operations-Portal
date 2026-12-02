@@ -18,6 +18,8 @@ export type proposalType = {
   id: number;
   office_id: number;
   code: string;
+  // The code typed for a proposal added before proposals were numbered.
+  reference_number: string | null;
   title: string;
   documents: StoredDocument[] | null;
   description: string | null;
