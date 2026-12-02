@@ -36,6 +36,17 @@ export {
   type CodePrefix,
 } from "./record-code";
 export {
+  TREATMENT_MILESTONE,
+  TREATMENT_MILESTONE_INFO,
+  INTERMEDIATE_TPH_SHARE,
+  treatmentProgress,
+  type TreatmentMilestoneKey,
+  type TreatmentMilestone,
+  type TreatmentProgress,
+  type MilestoneSample,
+  type MilestoneOilZapping,
+} from "./treatment-milestones";
+export {
   constants,
   dateTimeUtils,
   capitalFirstLetter,
