@@ -1,6 +1,7 @@
 import { transformToTRPCError } from "./errors";
 import { t } from "./trpc";
 import { loggingMiddleware } from "./logging-middleware";
+import { activityLogMiddleware } from "./activity/activity-middleware";
 import {
   isAuthenticated,
   isAdmin,
@@ -37,7 +38,9 @@ const errorHandlingMiddleware = t.middleware(async ({ next }) => {
 export const publicProcedure = t.procedure
   .use(loggingMiddleware)
   .use(errorHandlingMiddleware)
-  .use(denyViewerWrites);
+  .use(denyViewerWrites)
+  // Records every change in the activity history.
+  .use(activityLogMiddleware);
 
 export const protectedProcedure = publicProcedure.use(isAuthenticated);
 
