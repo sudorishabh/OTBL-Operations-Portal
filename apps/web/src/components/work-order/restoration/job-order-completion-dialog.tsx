@@ -12,6 +12,7 @@ import { useIsViewer } from "@/contexts/AuthContext";
 import DialogWindow from "@/components/shared/dialog-window";
 import CustomButton from "@/components/shared/btn";
 import DatePicker from "@/components/shared/date-picker";
+import JobOrderCompletionView from "./job-order-completion-view";
 import JobOrderActivitiesTable, {
   toActivityEntries,
   toActivityRows,
@@ -225,60 +226,71 @@ const JobOrderCompletionDialog = ({
           </div>
         </div>
       ) : (
-        <div className='space-y-4 py-2'>
-          <dl className='grid grid-cols-2 gap-x-4 gap-y-2 rounded-lg border border-gray-200 bg-gray-50/60 px-4 py-3 sm:grid-cols-4'>
-            {details.map(({ label, value }) => (
-              <div
-                key={label}
-                className='min-w-0'>
-                <dt className='text-[11px] text-gray-400'>{label}</dt>
-                <dd className='truncate text-xs font-medium text-gray-700'>
-                  {value || "Not given"}
-                </dd>
+        <div className='space-y-4'>
+          {!isReadOnly ? (
+            <div className='space-y-4 py-2'>
+              <dl className='grid grid-cols-2 gap-x-4 gap-y-2 rounded-lg border border-gray-200 bg-gray-50/60 px-4 py-3 sm:grid-cols-4'>
+                {details.map(({ label, value }) => (
+                  <div
+                    key={label}
+                    className='min-w-0'>
+                    <dt className='text-[11px] text-gray-400'>{label}</dt>
+                    <dd className='truncate text-xs font-medium text-gray-700'>
+                      {value || "Not given"}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+              {isMissingDetails && (
+                <p className='text-xs text-amber-700'>
+                  The certificate prints the installation and location from the
+                  job order. Edit the job order to add them.
+                </p>
+              )}
+
+              <label className='block sm:w-56'>
+                <span className={fieldLabel}>Work completed on</span>
+                <DatePicker
+                  value={completedOn}
+                  onChange={setCompletedOn}
+                  clearable
+                  aria-label='Work completed on'
+                  className='h-9'
+                />
+                <span className='mt-1 block text-[11px] text-gray-400'>
+                  Printed when no activity has its own date
+                </span>
+              </label>
+
+              <div className='space-y-2'>
+                <div>
+                  <h3 className='text-sm font-medium text-gray-900'>
+                    Work done
+                  </h3>
+                  <p className='mt-0.5 text-xs text-gray-500'>
+                    Actual quantities and the dates the work was done, as they
+                    go on the certificate. Until saved, the quantities are the
+                    job order&apos;s. They use up the schedule of rates; SOR
+                    left counts them as written here.
+                  </p>
+                </div>
+                <JobOrderActivitiesTable
+                  form='completion'
+                  entries={entries}
+                  sorLeft={sorLeft}
+                  onChange={(key, entry) =>
+                    setEntries((prev) => ({ ...prev, [key]: entry }))
+                  }
+                />
               </div>
-            ))}
-          </dl>
-          {isMissingDetails && (
-            <p className='text-xs text-amber-700'>
-              The certificate prints the installation and location from the job
-              order. Edit the job order to add them.
+            </div>
+          ) : isRecorded ? (
+            <JobOrderCompletionView jobOrder={jobOrder} />
+          ) : (
+            <p className='rounded-lg border border-dashed border-gray-200 px-3 py-10 text-center text-xs text-gray-400'>
+              The work done on this job order isn't recorded yet.
             </p>
           )}
-
-          <label className='block sm:w-56'>
-            <span className={fieldLabel}>Work completed on</span>
-            <DatePicker
-              value={completedOn}
-              onChange={setCompletedOn}
-              clearable
-              disabled={isReadOnly}
-              aria-label='Work completed on'
-              className='h-9'
-            />
-            <span className='mt-1 block text-[11px] text-gray-400'>
-              Printed when no activity has its own date
-            </span>
-          </label>
-
-          <div className='space-y-2'>
-            <div>
-              <h3 className='text-sm font-medium text-gray-900'>Work done</h3>
-              <p className='mt-0.5 text-xs text-gray-500'>
-                {isReadOnly
-                  ? "The actual quantities and dates recorded for the certificate. They use up the schedule of rates."
-                  : "Actual quantities and the dates the work was done, as they go on the certificate. Until saved, the quantities are the job order's. They use up the schedule of rates; SOR left counts them as written here."}
-              </p>
-            </div>
-            <JobOrderActivitiesTable
-              form='completion'
-              entries={entries}
-              sorLeft={sorLeft}
-              disabled={isReadOnly}
-              onChange={(key, entry) =>
-                setEntries((prev) => ({ ...prev, [key]: entry }))
-              }
-            />
-          </div>
 
           <div className='flex flex-wrap items-center justify-between gap-2 border-t border-gray-100 pt-4'>
             <CustomButton
