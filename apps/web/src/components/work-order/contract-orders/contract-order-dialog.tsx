@@ -39,16 +39,16 @@ import {
 import RecordCode from "@/components/shared/record-code";
 import RecordCodeField from "@/components/shared/record-code-field";
 import OrderSitePicker from "./order-site-picker";
+import OrderTypePicker from "./order-type-picker";
 
 const {
   CONTRACT_ORDER_TYPE,
   CONTRACT_ORDER_ITEMS,
   GST_PERCENTAGE,
   OIL_ZAPPER,
-  contractOrderTypeOptions,
 } = constants;
 
-type OrderType = (typeof contractOrderTypeOptions)[number]["value"];
+type OrderType = (typeof CONTRACT_ORDER_TYPE)[keyof typeof CONTRACT_ORDER_TYPE];
 
 interface ItemRow {
   // Stable React key for rows not saved yet.
@@ -511,7 +511,7 @@ const ContractOrderDialog = ({
   return (
     <DialogWindow
       title={editing ? "Edit Order" : "New Order"}
-      description='A purchase order buys oil zapper from one vendor; a sub-contract gives out work at one or more sites'
+      description='Choose the type of order, then its sites, vendor and what it covers'
       size='xl'
       heightMode='full'
       open={open}
@@ -519,26 +519,19 @@ const ContractOrderDialog = ({
         if (!next && !isSaving) onClose();
       }}>
       <div className='space-y-4 py-2'>
-        <div className='grid grid-cols-1 gap-4 sm:grid-cols-3'>
-          <div>
-            <label className={fieldLabel}>Order type</label>
-            <Select
-              value={type}
-              onValueChange={(value) => changeType(value as OrderType)}>
-              <SelectTrigger className='h-9 w-full'>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {contractOrderTypeOptions.map((option) => (
-                  <SelectItem
-                    key={option.value}
-                    value={option.value}>
-                    {option.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
+        <section className='space-y-3'>
+          <SectionTitle
+            title='Order type'
+            description='What the order is for. The sections below follow it.'
+          />
+          <OrderTypePicker
+            value={type}
+            onChange={changeType}
+            disabled={isSaving}
+          />
+        </section>
+
+        <div className='grid grid-cols-1 gap-4 sm:grid-cols-2'>
           {/* Given as the order is saved, and again if it changes type. */}
           <div>
             <RecordCodeField
