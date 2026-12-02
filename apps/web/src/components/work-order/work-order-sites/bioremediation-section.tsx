@@ -103,6 +103,7 @@ const BioremediationSection = ({ workOrder, scheduleOfRates }: Props) => {
       client_id: workOrder.client_id,
       work_order_id: workOrder.id,
       created_at: s.created_at,
+      created_by_name: s.created_by_name ?? null,
       users: s.users,
       measurement_sheets: s.measurement_sheets,
       treatment_stage: s.treatment_stage,

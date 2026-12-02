@@ -50,6 +50,7 @@ import {
   treatmentProgress,
 } from "@pkg/utils";
 import { codeMatches } from "../../helper/record-code";
+import { creatorTable } from "../../helper/created-by";
 
 const {
   workOrderTable,
@@ -460,9 +461,14 @@ export const workOrderQueryRouter = router({
             // A bioremediation site is complete once its TPH is below target.
             is_completed: workOrderSiteTable.is_completed,
             created_at: workOrderSiteTable.created_at,
+            created_by_name: creatorTable.name,
           })
           .from(workOrderSiteTable)
           .leftJoin(siteTable, eq(workOrderSiteTable.site_id, siteTable.id))
+          .leftJoin(
+            creatorTable,
+            eq(workOrderSiteTable.created_by, creatorTable.id),
+          )
           .where(woSiteWhere)
           .limit(limit)
           .offset(offset)
@@ -730,6 +736,7 @@ export const workOrderQueryRouter = router({
             approved_at: workOrderTable.approved_at,
             approved_by: workOrderTable.approved_by,
             created_at: workOrderTable.created_at,
+            created_by_name: creatorTable.name,
             updated_at: workOrderTable.updated_at,
           })
           .from(workOrderTable)
@@ -739,6 +746,7 @@ export const workOrderQueryRouter = router({
             eq(clientTable.parent_client_id, parentClientTable.id),
           )
           .leftJoin(officeTable, eq(workOrderTable.office_id, officeTable.id))
+          .leftJoin(creatorTable, eq(workOrderTable.created_by, creatorTable.id))
           .where(eq(workOrderTable.id, id))
           .orderBy(desc(workOrderTable.created_at));
 
@@ -778,9 +786,14 @@ export const workOrderQueryRouter = router({
             status: workOrderSiteTable.status,
             is_completed: workOrderSiteTable.is_completed,
             created_at: workOrderSiteTable.created_at,
+            created_by_name: creatorTable.name,
           })
           .from(workOrderSiteTable)
           .leftJoin(siteTable, eq(workOrderSiteTable.site_id, siteTable.id))
+          .leftJoin(
+            creatorTable,
+            eq(workOrderSiteTable.created_by, creatorTable.id),
+          )
           .where(woSitesWhere)
           .orderBy(desc(workOrderSiteTable.created_at));
 
