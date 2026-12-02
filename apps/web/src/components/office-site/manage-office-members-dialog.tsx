@@ -7,6 +7,7 @@ import { trpc } from "@/lib/trpc";
 import Input from "@/components/shared/input";
 import CustomButton from "@/components/shared/btn";
 import { useIsViewer } from "@/contexts/AuthContext";
+import { useConfirm } from "@/contexts/ConfirmContext";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { CheckCircle2, Mail, Search, UserMinus, Users } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -29,6 +30,7 @@ const ManageOfficeMembersDialog = () => {
 
   const utils = trpc.useUtils();
   const { handleError } = useApiError();
+  const confirm = useConfirm();
 
   const [operatorSearch, setOperatorSearch] = useState("");
 
@@ -60,10 +62,18 @@ const ManageOfficeMembersDialog = () => {
     setOperatorSearch("");
   }, [deleteParams]);
 
-  const onRemove = async (userId: number, label: string) => {
+  const onRemove = async (userId: number, name: string) => {
+    const confirmed = await confirm({
+      title: `Remove ${name} from ${officeName || "this office"}?`,
+      description:
+        "They lose access to the office's sites and work orders until added again.",
+      confirmText: "Remove",
+      tone: "danger",
+    });
+    if (!confirmed) return;
     try {
       await removeUser.mutateAsync({ office_id, user_id: userId });
-      toast.success(`${label} removed from office`);
+      toast.success(`${name} removed from office`);
       await invalidateOffice();
     } catch (e) {
       handleError(e, { showToast: true });
@@ -144,7 +154,12 @@ const ManageOfficeMembersDialog = () => {
                             <button
                               type='button'
                               disabled={busy || isViewer}
-                              onClick={() => onRemove(op.id, "Operator")}
+                              onClick={() =>
+                                onRemove(
+                                  op.id,
+                                  capitalizeEachWord(op.name || "Operator"),
+                                )
+                              }
                               className='rounded-full p-1 text-slate-400 hover:bg-red-50 hover:text-red-600 disabled:opacity-50'
                               aria-label={`Remove ${op.name}`}>
                               <UserMinus className='h-3.5 w-3.5' />
