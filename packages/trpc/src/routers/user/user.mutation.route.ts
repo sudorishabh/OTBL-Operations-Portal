@@ -41,8 +41,9 @@ export const userMutationRouter = router({
           nextCode(tx, userTable, CODE_PREFIX.USER),
         );
 
+        let createdId: number | null = null;
         try {
-          await ctx.auth.api.createUser({
+          const created = await ctx.auth.api.createUser({
             body: {
               name: input.name,
               email: input.email,
@@ -56,6 +57,7 @@ export const userMutationRouter = router({
             },
             headers: ctx.headers,
           });
+          createdId = Number(created.user.id) || null;
         } catch (error) {
           throw fromAuthError(error, "Creating user");
         }
@@ -64,6 +66,8 @@ export const userMutationRouter = router({
           success: true,
           message: "User created successfully",
           user: {
+            // For the activity history to find the user added.
+            id: createdId,
             name: input.name,
             email: input.email,
             role: input.role,
