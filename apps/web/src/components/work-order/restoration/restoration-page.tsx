@@ -17,7 +17,7 @@ import SiteExpensesSection from "../site-details-dialog/site-expenses-section";
 import type { WorkOrderFrom } from "../work-order-path";
 import JobOrderDialog, { type JobOrder } from "./job-order-dialog";
 import JobOrderActions from "./job-order-actions";
-import JobOrderDocuments from "./job-order-documents";
+import JobOrderPaperwork from "./job-order-paperwork";
 import RestorationHeader from "./restoration-header";
 import RestorationCompletion from "./restoration-completion";
 import RestorationRatesSection from "./restoration-rates-section";
@@ -184,25 +184,18 @@ const RestorationPage = ({ workOrderId, from }: Props) => {
               />
             }
             jobOrderStatus={(jobOrder) => (
-              <>
-                <JobOrderDocuments
-                  restorationId={restoration.id}
-                  jobOrder={jobOrder}
-                  kind='invoices'
-                />
-                <JobOrderDocuments
-                  restorationId={restoration.id}
-                  jobOrder={jobOrder}
-                  kind='certificates'
-                />
-              </>
+              <JobOrderPaperwork
+                restorationId={restoration.id}
+                jobOrder={jobOrder}
+                workOrder={workOrder}
+                rates={rates}
+              />
             )}
             jobOrderActions={(jobOrder) => (
               <JobOrderActions
                 restorationId={restoration.id}
                 jobOrder={jobOrder}
                 workOrder={workOrder}
-                rates={rates}
                 onEdit={() => openJobOrderDialog(jobOrder)}
               />
             )}
