@@ -6,6 +6,7 @@ import { format } from "date-fns";
 import { CODE_PREFIX, constants } from "@pkg/utils";
 import { contractOrderSchemas } from "@pkg/schema";
 import { trpc } from "@/lib/trpc";
+import { saveConfirmation, useConfirm } from "@/contexts/ConfirmContext";
 import { cn } from "@/lib/utils";
 import { useApiError } from "@/hooks/useApiError";
 import { useSharePointUpload } from "@/hooks/useSharePointUpload";
@@ -376,6 +377,7 @@ const ContractOrderDialog = ({
   );
   const beforeGst = totalQuantity * rate;
 
+  const confirm = useConfirm();
   const save = async () => {
     const order = {
       type,
@@ -408,6 +410,12 @@ const ContractOrderDialog = ({
       toast.error(
         parsed.error.issues[0]?.message ?? "Check the order's details",
       );
+      return;
+    }
+    if (
+      editing &&
+      !(await confirm(saveConfirmation(`order ${editing.code}`)))
+    ) {
       return;
     }
 

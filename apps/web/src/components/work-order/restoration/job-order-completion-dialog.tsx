@@ -6,6 +6,7 @@ import { CheckCircle2, FileDown } from "lucide-react";
 import { jobOrderSchemas } from "@pkg/schema";
 import { isAssessedLater } from "@pkg/utils";
 import { trpc } from "@/lib/trpc";
+import { saveConfirmation, useConfirm } from "@/contexts/ConfirmContext";
 import { useApiError } from "@/hooks/useApiError";
 import { useIsViewer } from "@/contexts/AuthContext";
 import DialogWindow from "@/components/shared/dialog-window";
@@ -96,6 +97,7 @@ const JobOrderCompletionDialog = ({
     { jobOrderId: jobOrder.id, rows: toActivityRows(entries) },
   );
 
+  const confirm = useConfirm();
   const setCompletion = trpc.jobOrderMutation.setJobOrderCompletion.useMutation(
     {
       onError: (error: unknown) => handleError(error, { showToast: true }),
@@ -109,7 +111,7 @@ const JobOrderCompletionDialog = ({
     completion_activities: toActivityRows(entries),
   });
 
-  const save = () => {
+  const save = async () => {
     const parsed = jobOrderSchemas.setJobOrderCompletionSchema.safeParse({
       id: jobOrder.id,
       completed_on: completedOn ? new Date(completedOn) : null,
@@ -117,6 +119,18 @@ const JobOrderCompletionDialog = ({
     });
     if (!parsed.success) {
       toast.error(parsed.error.issues[0]?.message ?? "Check the work done");
+      return;
+    }
+    // A certificate already saved is only changed once confirmed.
+    const hasSaved =
+      !!jobOrder.completed_on ||
+      (jobOrder.completion_activities ?? []).length > 0;
+    if (
+      hasSaved &&
+      !(await confirm(
+        saveConfirmation(`${jobOrder.jo_number}'s work completion certificate`),
+      ))
+    ) {
       return;
     }
 
