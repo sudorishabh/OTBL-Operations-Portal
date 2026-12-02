@@ -388,6 +388,25 @@ const ContractOrderDialog = ({
   );
   const beforeGst = totalQuantity * rate;
 
+  // What the order comes to so far, for its footer.
+  const plural = (count: number, one: string, many: string) =>
+    `${count} ${count === 1 ? one : many}`;
+  const summary = [
+    plural(chosenSiteIds.length, "site", "sites"),
+    vendors.length === 0
+      ? "no vendor yet"
+      : vendors.length === 1
+        ? vendors[0]!.name
+        : plural(vendors.length, "vendor", "vendors"),
+    isPurchase
+      ? beforeGst > 0 && formatAmount(beforeGst * (1 + gst / 100))
+      : plural(
+          rows.filter((row) => row.item && row.item !== OIL_ZAPPER.KEY).length,
+          "requirement",
+          "requirements",
+        ),
+  ].filter((part): part is string => Boolean(part));
+
   const confirm = useConfirm();
   const save = async () => {
     const order = {
@@ -528,7 +547,7 @@ const ContractOrderDialog = ({
       setOpen={(next) => {
         if (!next && !isSaving) onClose();
       }}>
-      <div className='space-y-5 py-2'>
+      <div className='space-y-5 pt-2'>
         <section className='space-y-3'>
           <SectionTitle
             step={1}
@@ -839,22 +858,32 @@ const ContractOrderDialog = ({
           />
         </section>
 
-        <div className='flex justify-end gap-2 border-t border-gray-100 pt-4'>
-          <CustomButton
-            type='button'
-            variant='outline'
-            text='Cancel'
-            disabled={isSaving}
-            onClick={onClose}
-          />
-          <CustomButton
-            type='button'
-            variant='primary'
-            text={editing ? "Save order" : "Add order"}
-            loading={isSaving}
-            disabled={isSaving}
-            onClick={save}
-          />
+        {/* Stays in view while the form scrolls, with what the order
+            comes to so far. */}
+        <div className='sticky -bottom-1 -mx-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-gray-100 bg-white px-4 py-3 sm:-mx-6 sm:px-6'>
+          <p className='min-w-0 text-xs text-gray-500'>
+            <span className='font-medium text-gray-800'>{typeLabel}</span>
+            {summary.map((part) => (
+              <span key={part}> · {part}</span>
+            ))}
+          </p>
+          <div className='ml-auto flex gap-2'>
+            <CustomButton
+              type='button'
+              variant='outline'
+              text='Cancel'
+              disabled={isSaving}
+              onClick={onClose}
+            />
+            <CustomButton
+              type='button'
+              variant='primary'
+              text={editing ? "Save order" : "Add order"}
+              loading={isSaving}
+              disabled={isSaving}
+              onClick={save}
+            />
+          </div>
         </div>
       </div>
     </DialogWindow>
