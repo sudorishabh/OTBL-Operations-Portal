@@ -8,6 +8,7 @@ import CustomButton from "@/components/shared/btn";
 import Input from "@/components/shared/input";
 import { userSchemas, type userTypes } from "@pkg/schema";
 import { trpc } from "@/lib/trpc";
+import { saveConfirmation, useConfirm } from "@/contexts/ConfirmContext";
 import toast from "react-hot-toast";
 import {
   Eye,
@@ -159,9 +160,12 @@ const CreateUpdateUserDialog = () => {
     }
   }, [isUserSuccess, userQuery, isUserLoading, isEditMode, isAddMode, form]);
 
-  function onSubmit(values: userTypes.CreateUserType) {
+  const confirm = useConfirm();
+  async function onSubmit(values: userTypes.CreateUserType) {
     if (isEditMode) {
-      editUserMutation.mutate({ id: Number(userId), ...values });
+      if (await confirm(saveConfirmation(values.name || "this user"))) {
+        editUserMutation.mutate({ id: Number(userId), ...values });
+      }
     } else {
       registerMutation.mutate(values as Required<typeof values>);
     }

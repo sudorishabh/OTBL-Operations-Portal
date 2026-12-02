@@ -8,6 +8,7 @@ import CustomButton from "@/components/shared/btn";
 import CustomForm from "@/components/shared/form";
 import { Form } from "@/components/ui/form";
 import { trpc } from "@/lib/trpc";
+import { saveConfirmation, useConfirm } from "@/contexts/ConfirmContext";
 import useHandleParams from "@/hooks/useHandleParams";
 import { useApiError } from "@/hooks/useApiError";
 import { clientSchemas, clientTypes } from "@pkg/schema";
@@ -82,7 +83,11 @@ const UpdateClientDialog = ({ clientId }: Props) => {
     },
   );
 
-  function onSubmit(values: clientTypes.createClientInput) {
+  const confirm = useConfirm();
+  async function onSubmit(values: clientTypes.createClientInput) {
+    if (!(await confirm(saveConfirmation(values.name || "this client")))) {
+      return;
+    }
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
     const contacts = addedContacts.map(({ key, ...contact }) =>
       toContactInput(contact),

@@ -15,6 +15,7 @@ import CustomInput from "@/components/shared/input";
 import OfficePicker from "@/components/shared/office-picker";
 import CustomButton from "@/components/shared/btn";
 import { trpc } from "@/lib/trpc";
+import { saveConfirmation, useConfirm } from "@/contexts/ConfirmContext";
 import CustomForm from "@/components/shared/form";
 import toast from "react-hot-toast";
 import { useHandleParams } from "@/hooks/useHandleParams";
@@ -54,6 +55,7 @@ const CreateProposalDialog = ({ clientId }: Props) => {
   const [filesError, setFilesError] = useState("");
   const { deleteParams, getParam } = useHandleParams();
   const { handleError } = useApiError();
+  const confirm = useConfirm();
   const mode = getParam("dialog");
   const isAddMode = mode === "create-proposal";
   const isEditMode = mode === "edit-proposal";
@@ -160,6 +162,15 @@ const CreateProposalDialog = ({ clientId }: Props) => {
   async function onSubmit(values: ProposalFormValues) {
     if (savedDocuments.length + files.length === 0) {
       setFilesError("Upload at least one document");
+      return;
+    }
+    // Asked before anything uploads, so nothing is left behind if not.
+    if (
+      isEditMode &&
+      !(await confirm(
+        saveConfirmation(`proposal ${editingProposal?.code ?? ""}`.trim()),
+      ))
+    ) {
       return;
     }
 

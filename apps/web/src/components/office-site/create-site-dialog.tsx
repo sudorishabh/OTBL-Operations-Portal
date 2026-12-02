@@ -6,6 +6,7 @@ import DialogWindow from "@/components/shared/dialog-window";
 import { Form } from "@/components/ui/form";
 import CustomButton from "@/components/shared/btn";
 import { trpc } from "@/lib/trpc";
+import { saveConfirmation, useConfirm } from "@/contexts/ConfirmContext";
 import CustomForm from "@/components/shared/form";
 import toast from "react-hot-toast";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -104,7 +105,14 @@ const CreateSiteDialog = () => {
     }
   }, [isEditMode, isCreateMode, siteData, isSiteLoading, form]);
 
+  const confirm = useConfirm();
   async function onSubmit(values: siteTypes.siteBaseType) {
+    if (
+      isEditMode &&
+      !(await confirm(saveConfirmation(values.name || "this site")))
+    ) {
+      return;
+    }
     try {
       if (isEditMode && siteId) {
         await editSite.mutateAsync({ ...values, siteId: Number(siteId) });

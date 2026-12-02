@@ -8,6 +8,7 @@ import CustomButton from "@/components/shared/btn";
 import CustomForm from "@/components/shared/form";
 import { Form } from "@/components/ui/form";
 import { trpc } from "@/lib/trpc";
+import { saveConfirmation, useConfirm } from "@/contexts/ConfirmContext";
 import useHandleParams from "@/hooks/useHandleParams";
 import { useApiError } from "@/hooks/useApiError";
 import { officeSchemas, officeTypes } from "@pkg/schema";
@@ -61,8 +62,11 @@ const EditOfficeDialog = () => {
     },
   });
 
-  function onSubmit(values: officeTypes.updateOfficeType) {
-    updateOffice.mutate(values);
+  const confirm = useConfirm();
+  async function onSubmit(values: officeTypes.updateOfficeType) {
+    if (await confirm(saveConfirmation(values.name || "this office"))) {
+      updateOffice.mutate(values);
+    }
   }
 
   return (
