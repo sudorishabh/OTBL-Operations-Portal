@@ -34,6 +34,7 @@ import {
   batchEffectiveWorkOrderStatuses,
   sorFullyConsumedSql,
 } from "../work-order/batch-effective-work-order-status";
+import { creatorTable } from "../../helper/created-by";
 
 const { proposalTable, workOrderTable } = schema;
 
@@ -200,9 +201,14 @@ export const proposalQueryRouter = router({
 
           // Full rows for this page only.
           const rows = await ctx.db
-            .select({ proposal: proposalTable, workOrder: workOrderTable })
+            .select({
+              proposal: proposalTable,
+              workOrder: workOrderTable,
+              creatorName: creatorTable.name,
+            })
             .from(proposalTable)
             .leftJoin(workOrderTable, workOrderJoinOn)
+            .leftJoin(creatorTable, eq(proposalTable.created_by, creatorTable.id))
             .where(where)
             .orderBy(...newestFirst)
             .limit(limit)
@@ -225,8 +231,9 @@ export const proposalQueryRouter = router({
           );
 
           // Send the status the work order pages show, not the stored one.
-          const proposals = rows.map((row) => ({
+          const proposals = rows.map(({ creatorName, ...row }) => ({
             ...row,
+            proposal: { ...row.proposal, created_by_name: creatorName },
             workOrder: row.workOrder && {
               ...row.workOrder,
               status:

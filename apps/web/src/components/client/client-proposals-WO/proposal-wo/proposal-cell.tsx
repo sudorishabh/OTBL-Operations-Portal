@@ -1,6 +1,6 @@
 import React from "react";
 import { format } from "date-fns";
-import { CalendarDays } from "lucide-react";
+import { CalendarDays, UserRound } from "lucide-react";
 import { capitalFirstLetter } from "@pkg/utils";
 import { type proposalTypes } from "@pkg/schema";
 import { useIsAdmin } from "@/contexts/AuthContext";
@@ -72,6 +72,17 @@ const ProposalCell = ({ proposal }: Props) => {
           ? `Submitted ${format(submitted, "d MMM yy")}`
           : "Not submitted"}
       </MetaItem>
+      {proposal?.created_by_name && (
+        <MetaItem
+          Icon={UserRound}
+          title={
+            added
+              ? `Added by ${proposal.created_by_name} on ${format(added, "d MMM yyyy, h:mm a")}`
+              : undefined
+          }>
+          Added by {proposal.created_by_name}
+        </MetaItem>
+      )}
       <DocumentsCount documents={documents} />
     </RowCell>
   );
