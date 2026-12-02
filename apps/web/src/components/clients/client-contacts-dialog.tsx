@@ -22,6 +22,7 @@ import {
 import { useIsAdmin } from "@/contexts/AuthContext";
 import { useApiError } from "@/hooks/useApiError";
 import { trpc } from "@/lib/trpc";
+import { saveConfirmation, useConfirm } from "@/contexts/ConfirmContext";
 import { capitalizeEachWord } from "@pkg/utils";
 import { clientSchemas, clientTypes } from "@pkg/schema";
 import {
@@ -104,8 +105,15 @@ const ClientContactsDialog = ({ open, onClose, owner, ownerName }: Props) => {
     onError,
   });
 
-  const onSubmit = (values: ContactFields) => {
+  const confirm = useConfirm();
+  const onSubmit = async (values: ContactFields) => {
     const contact = toContactInput(values);
+    if (
+      typeof editing === "number" &&
+      !(await confirm(saveConfirmation(values.name || "this contact")))
+    ) {
+      return;
+    }
     if (editing === "new") {
       createContact.mutate({
         ...contact,

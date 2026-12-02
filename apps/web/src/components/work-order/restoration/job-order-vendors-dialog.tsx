@@ -2,6 +2,7 @@
 import React, { useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import { trpc } from "@/lib/trpc";
+import { saveConfirmation, useConfirm } from "@/contexts/ConfirmContext";
 import { useApiError } from "@/hooks/useApiError";
 import DialogWindow from "@/components/shared/dialog-window";
 import CustomButton from "@/components/shared/btn";
@@ -47,6 +48,7 @@ const JobOrderVendorsDialog = ({
     );
   }, [open, jobOrder]);
 
+  const confirm = useConfirm();
   const saveVendors = trpc.jobOrderMutation.setJobOrderVendors.useMutation({
     onSuccess: async () => {
       toast.success("Vendors saved");
@@ -106,13 +108,19 @@ const JobOrderVendorsDialog = ({
             text='Save vendors'
             loading={isSaving}
             disabled={!jobOrder || isSaving}
-            onClick={() =>
-              jobOrder &&
+            onClick={async () => {
+              if (!jobOrder) return;
+              const confirmed =
+                jobOrder.vendors.length === 0 ||
+                (await confirm(
+                  saveConfirmation(`job order ${jobOrder.jo_number}'s vendors`),
+                ));
+              if (!confirmed) return;
               saveVendors.mutate({
                 id: jobOrder.id,
                 contractor_ids: vendors.map((vendor) => vendor.id),
-              })
-            }
+              });
+            }}
           />
         </div>
       </div>

@@ -3,6 +3,7 @@ import React, { useState } from "react";
 import { FileCheck2 } from "lucide-react";
 import toast from "react-hot-toast";
 import { trpc } from "@/lib/trpc";
+import { saveConfirmation, useConfirm } from "@/contexts/ConfirmContext";
 import { cn } from "@/lib/utils";
 import { useApiError } from "@/hooks/useApiError";
 import { useSharePointUpload } from "@/hooks/useSharePointUpload";
@@ -56,7 +57,12 @@ const OrderCompletionDocuments = ({ workOrderId, order }: Props) => {
       onError: (error: unknown) => handleError(error, { showToast: true }),
     });
 
+  const confirm = useConfirm();
   const save = async () => {
+    const confirmed =
+      documents.length === 0 ||
+      (await confirm(saveConfirmation(`${order.code}'s completion documents`)));
+    if (!confirmed) return;
     const uploaded = files.length > 0 ? await uploadFiles(files) : [];
     if (!uploaded) return;
     saveDocuments.mutate({

@@ -1,6 +1,7 @@
 "use client";
 import React, { useState, useEffect, useCallback, useId } from "react";
 import { trpc } from "@/lib/trpc";
+import { saveConfirmation, useConfirm } from "@/contexts/ConfirmContext";
 import {
   Dialog,
   DialogContent,
@@ -230,6 +231,7 @@ const AddExpenseDialog = ({
   const [newContractorContact, setNewContractorContact] = useState("");
   const [newContractorGst, setNewContractorGst] = useState("");
 
+  const confirm = useConfirm();
   const isEditing = !!editingExpense;
   const underContractor =
     siteVendors.find((c) => String(c.id) === underId) ?? null;
@@ -531,6 +533,10 @@ const AddExpenseDialog = ({
         toast.error(`Only ${describeLeft(`${formatQty(remainingQty)} ${qtyUnit}`)}`);
         return;
       }
+    }
+
+    if (isEditing && !(await confirm(saveConfirmation("this expense")))) {
+      return;
     }
 
     const uploaded = await sharePointUpload.uploadFiles(files);

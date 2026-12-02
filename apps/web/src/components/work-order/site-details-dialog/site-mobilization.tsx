@@ -5,6 +5,7 @@ import toast from "react-hot-toast";
 import { format } from "date-fns";
 import { constants } from "@pkg/utils";
 import { trpc } from "@/lib/trpc";
+import { deleteConfirmation, useConfirm } from "@/contexts/ConfirmContext";
 import { useSharePointUpload } from "@/hooks/useSharePointUpload";
 import { toDocuments, toStoredDocument } from "@/lib/documents";
 import { Button } from "@/components/ui/button";
@@ -63,6 +64,7 @@ export const MobilizationCertificate = ({ woSiteId }: Props) => {
 
   const createDocument =
     trpc.workOrderSiteMutation.createSiteDocument.useMutation();
+  const confirm = useConfirm();
   const deleteDocument =
     trpc.workOrderSiteMutation.deleteSiteDocument.useMutation({
       onSuccess: () => {
@@ -117,9 +119,9 @@ export const MobilizationCertificate = ({ woSiteId }: Props) => {
           id: doc.document_id ?? null,
           name: `Mobilization certificate ${index + 1}`,
         }))}
-        onRemoveExisting={(index) => {
+        onRemoveExisting={async (index) => {
           const doc = documents[index];
-          if (doc && confirm("Delete this document?")) {
+          if (doc && (await confirm(deleteConfirmation("this document")))) {
             deleteDocument.mutate({ id: doc.id });
           }
         }}
@@ -186,6 +188,7 @@ export const ZeroDaySample = ({ woSiteId }: Props) => {
     },
     onError: (error: { message: string }) => toast.error(error.message),
   });
+  const confirm = useConfirm();
   const deleteSample = trpc.workOrderSiteMutation.deleteBioSample.useMutation({
     onSuccess: () => {
       toast.success("Zero day sample deleted");
@@ -239,8 +242,8 @@ export const ZeroDaySample = ({ woSiteId }: Props) => {
           isSampledOn={!!sample.sampled_on}
           documents={sampleDocuments}
           isDeleting={deleteSample.isPending}
-          onDelete={() => {
-            if (confirm("Delete the zero day sample?")) {
+          onDelete={async () => {
+            if (await confirm(deleteConfirmation("the zero day sample"))) {
               deleteSample.mutate({ id: sample.id });
             }
           }}

@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { trpc } from "@/lib/trpc";
+import { deleteConfirmation, useConfirm } from "@/contexts/ConfirmContext";
 import { Input } from "@/components/ui/input";
 import DatePicker from "@/components/shared/date-picker";
 import { Button } from "@/components/ui/button";
@@ -707,6 +708,7 @@ export const BioremediationSections = ({ woSiteId }: { woSiteId: number }) => {
       { enabled: !!woSiteId },
     );
 
+  const confirm = useConfirm();
   const deleteBioSampleMutation =
     trpc.workOrderSiteMutation.deleteBioSample.useMutation({
       onSuccess: () => {
@@ -741,14 +743,14 @@ export const BioremediationSections = ({ woSiteId }: { woSiteId: number }) => {
       },
     });
 
-  const handleDeleteBioSample = (id: number) => {
-    if (confirm("Are you sure you want to delete this sample?")) {
+  const handleDeleteBioSample = async (id: number) => {
+    if (await confirm(deleteConfirmation("this bio sample"))) {
       deleteBioSampleMutation.mutate({ id });
     }
   };
 
-  const handleDeleteOilZapping = (id: number) => {
-    if (confirm("Are you sure you want to delete this entry?")) {
+  const handleDeleteOilZapping = async (id: number) => {
+    if (await confirm(deleteConfirmation("this oil zapping entry"))) {
       deleteOilZappingMutation.mutate({ id });
     }
   };

@@ -7,6 +7,7 @@ import toast from "react-hot-toast";
 import { z } from "zod";
 import { workOrderSchemas } from "@pkg/schema";
 import { trpc } from "@/lib/trpc";
+import { saveConfirmation, useConfirm } from "@/contexts/ConfirmContext";
 import { useApiError } from "@/hooks/useApiError";
 import { useSharePointUpload } from "@/hooks/useSharePointUpload";
 import {
@@ -103,9 +104,13 @@ const EditWorkOrderDialog = ({ workOrder }: Props) => {
     setOpen(false);
   };
 
+  const confirm = useConfirm();
   const onSubmit = form.handleSubmit(async (values) => {
     if (savedDocuments.length + files.length === 0) {
       setFilesError("Upload at least one document");
+      return;
+    }
+    if (!(await confirm(saveConfirmation(`work order ${workOrder.code}`)))) {
       return;
     }
 

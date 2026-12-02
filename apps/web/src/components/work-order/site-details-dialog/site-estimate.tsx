@@ -1,5 +1,10 @@
 import React, { useState, useEffect, useCallback } from "react";
 import { trpc } from "@/lib/trpc";
+import {
+  deleteConfirmation,
+  saveConfirmation,
+  useConfirm,
+} from "@/contexts/ConfirmContext";
 import { cn } from "@/lib/utils";
 import { constants } from "@pkg/utils";
 import { Calculator, Pencil } from "lucide-react";
@@ -129,6 +134,7 @@ const EstimateForm = ({
     conflictBehavior: "rename",
   });
 
+  const confirm = useConfirm();
   const deleteDocumentMutation =
     trpc.workOrderSiteMutation.deleteSiteDocument.useMutation({
       onSuccess: () => {
@@ -270,6 +276,14 @@ const EstimateForm = ({
       return;
     }
 
+    // Changing a saved estimate is asked about before anything uploads.
+    if (
+      hasExistingData &&
+      !(await confirm(saveConfirmation("the site's estimate")))
+    ) {
+      return;
+    }
+
     // Each uploaded file is saved as its own estimate document.
     if (pendingDocs.length > 0) {
       const uploaded = await uploadFiles(pendingDocs);
@@ -389,9 +403,9 @@ const EstimateForm = ({
           id: doc.document_id ?? null,
           name: `Estimate document ${index + 1}`,
         }))}
-        onRemoveExisting={(index) => {
+        onRemoveExisting={async (index) => {
           const doc = savedDocs[index];
-          if (doc && confirm("Delete this document?")) {
+          if (doc && (await confirm(deleteConfirmation("this document")))) {
             deleteDocumentMutation.mutate({ id: doc.id });
           }
         }}

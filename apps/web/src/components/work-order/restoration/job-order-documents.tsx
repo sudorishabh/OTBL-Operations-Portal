@@ -3,6 +3,7 @@ import React, { useState } from "react";
 import { Award, ReceiptIndianRupee, type LucideIcon } from "lucide-react";
 import toast from "react-hot-toast";
 import { trpc } from "@/lib/trpc";
+import { saveConfirmation, useConfirm } from "@/contexts/ConfirmContext";
 import { useApiError } from "@/hooks/useApiError";
 import { useSharePointUpload } from "@/hooks/useSharePointUpload";
 import { useIsViewer } from "@/contexts/AuthContext";
@@ -120,7 +121,14 @@ const JobOrderDocuments = ({ restorationId, jobOrder, kind }: Props) => {
   const saveInvoices =
     trpc.jobOrderMutation.setJobOrderInvoices.useMutation(onSaved);
 
+  const confirm = useConfirm();
   const save = async () => {
+    const confirmed =
+      documents.length === 0 ||
+      (await confirm(
+        saveConfirmation(`${jobOrder.jo_number}'s ${title.toLowerCase()}`),
+      ));
+    if (!confirmed) return;
     const uploaded = files.length > 0 ? await uploadFiles(files) : [];
     if (!uploaded) return;
     const next = [...savedDocuments, ...uploaded.map(toStoredDocument)];

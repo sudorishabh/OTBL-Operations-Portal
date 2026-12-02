@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import toast from "react-hot-toast";
 import { trpc } from "@/lib/trpc";
+import { deleteConfirmation, useConfirm } from "@/contexts/ConfirmContext";
 import { useApiError } from "@/hooks/useApiError";
 import { useIsViewer } from "@/contexts/AuthContext";
 import {
@@ -53,6 +54,7 @@ const JobOrderActions = ({
   const { handleError } = useApiError();
   const utils = trpc.useUtils();
 
+  const confirm = useConfirm();
   const deleteJobOrder = trpc.jobOrderMutation.deleteJobOrder.useMutation({
     onSuccess: async () => {
       toast.success("Job order deleted");
@@ -114,10 +116,11 @@ const JobOrderActions = ({
               </DropdownMenuItem>
               <DropdownMenuItem
                 disabled={deleteJobOrder.isPending}
-                onSelect={() => {
-                  if (confirm(`Delete job order ${jobOrder.jo_number}?`)) {
-                    deleteJobOrder.mutate({ id: jobOrder.id });
-                  }
+                onSelect={async () => {
+                  const confirmed = await confirm(
+                    deleteConfirmation(`job order ${jobOrder.jo_number}`),
+                  );
+                  if (confirmed) deleteJobOrder.mutate({ id: jobOrder.id });
                 }}
                 variant='destructive'>
                 <Trash2 className='size-4' />

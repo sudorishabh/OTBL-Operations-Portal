@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import DialogWindow from "@/components/shared/dialog-window";
 import { trpc } from "@/lib/trpc";
+import { saveConfirmation, useConfirm } from "@/contexts/ConfirmContext";
 import Input from "@/components/shared/input";
 import CustomButton from "@/components/shared/btn";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -174,7 +175,15 @@ const WoSiteOperatorsDialog: React.FC<Props> = ({
     setPage((p) => p + 1);
   }, [search, results]);
 
-  const handleSave = () => {
+  const confirm = useConfirm();
+  const handleSave = async () => {
+    const confirmed = await confirm(
+      saveConfirmation(
+        "the site's operators",
+        "Operators taken off the site lose access to it.",
+      ),
+    );
+    if (!confirmed) return;
     saveMutation.mutate({
       work_order_site_id: woSiteId,
       user_ids: [...selected],

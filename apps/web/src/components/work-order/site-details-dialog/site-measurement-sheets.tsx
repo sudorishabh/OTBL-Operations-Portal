@@ -5,6 +5,7 @@ import toast from "react-hot-toast";
 import { format } from "date-fns";
 import { constants } from "@pkg/utils";
 import { trpc } from "@/lib/trpc";
+import { deleteConfirmation, useConfirm } from "@/contexts/ConfirmContext";
 import { useSharePointUpload } from "@/hooks/useSharePointUpload";
 import { useIsViewer } from "@/contexts/AuthContext";
 import CustomButton from "@/components/shared/btn";
@@ -44,6 +45,7 @@ const SiteMeasurementSheets = ({ woSiteId }: Props) => {
 
   const createSheet =
     trpc.workOrderSiteMutation.createMeasurementSheet.useMutation();
+  const confirm = useConfirm();
   const deleteSheet =
     trpc.workOrderSiteMutation.deleteMeasurementSheet.useMutation({
       onSuccess: () => {
@@ -112,9 +114,12 @@ const SiteMeasurementSheets = ({ woSiteId }: Props) => {
         onRemoveExisting={
           isViewer
             ? undefined
-            : (index) => {
+            : async (index) => {
                 const sheet = sheets[index];
-                if (sheet && confirm("Delete this measurement sheet?")) {
+                const confirmed =
+                  sheet &&
+                  (await confirm(deleteConfirmation("this measurement sheet")));
+                if (sheet && confirmed) {
                   deleteSheet.mutate({ id: sheet.id });
                 }
               }

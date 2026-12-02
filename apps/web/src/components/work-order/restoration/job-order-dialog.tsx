@@ -5,6 +5,7 @@ import { format } from "date-fns";
 import { CheckCircle2, FileDown, HardHat } from "lucide-react";
 import { jobOrderSchemas } from "@pkg/schema";
 import { trpc } from "@/lib/trpc";
+import { saveConfirmation, useConfirm } from "@/contexts/ConfirmContext";
 import { useApiError } from "@/hooks/useApiError";
 import { cn } from "@/lib/utils";
 import DialogWindow from "@/components/shared/dialog-window";
@@ -253,7 +254,8 @@ const JobOrderDialog = ({
     onError,
   });
 
-  const save = () => {
+  const confirm = useConfirm();
+  const save = async () => {
     const parsed = jobOrderSchemas.baseJobOrderSchema.safeParse({
       ...values,
       start_date: toDate(values.start_date),
@@ -268,6 +270,12 @@ const JobOrderDialog = ({
     }
 
     const jobOrder = parsed.data;
+    if (
+      editing &&
+      !(await confirm(saveConfirmation(`job order ${editing.jo_number}`)))
+    ) {
+      return;
+    }
     if (editing) {
       updateJobOrder.mutate(
         { ...jobOrder, id: editing.id },

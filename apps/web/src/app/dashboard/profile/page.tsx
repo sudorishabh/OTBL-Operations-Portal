@@ -16,6 +16,7 @@ import Input from "@/components/shared/input";
 import CustomButton from "@/components/shared/btn";
 import ProfileSkeleton from "@/components/skeleton/profile/profile-skeleton";
 import { trpc } from "@/lib/trpc";
+import { saveConfirmation, useConfirm } from "@/contexts/ConfirmContext";
 import { authClient, authErrorMessage } from "@/lib/auth-client";
 import { useApiError } from "@/hooks/useApiError";
 import { useAuthContext } from "@/contexts/AuthContext";
@@ -98,6 +99,7 @@ export default function ProfilePage() {
     });
   }, [profile, profileForm]);
 
+  const confirm = useConfirm();
   const updateProfile = trpc.userMutation.updateUserByAdmin.useMutation({
     onSuccess: async () => {
       toast.success("Profile updated");
@@ -244,9 +246,14 @@ export default function ProfilePage() {
               ) : (
                 <Form {...profileForm}>
                   <form
-                    onSubmit={profileForm.handleSubmit((values) =>
-                      updateProfile.mutate({ ...values, password: undefined }),
-                    )}
+                    onSubmit={profileForm.handleSubmit(async (values) => {
+                      if (await confirm(saveConfirmation("your profile"))) {
+                        updateProfile.mutate({
+                          ...values,
+                          password: undefined,
+                        });
+                      }
+                    })}
                     className='space-y-4'>
                     <Input
                       control={profileForm.control}

@@ -11,6 +11,7 @@ import CustomForm from "@/components/shared/form";
 import CustomInput from "@/components/shared/input";
 import { Form } from "@/components/ui/form";
 import { trpc } from "@/lib/trpc";
+import { saveConfirmation, useConfirm } from "@/contexts/ConfirmContext";
 import { useApiError } from "@/hooks/useApiError";
 import { VENDOR_DESCRIPTION } from "./vendor-labels";
 
@@ -104,9 +105,12 @@ const VendorFormDialog = ({
     onError: (error: any) => handleError(error, { showToast: true }),
   });
 
-  function onSubmit(fields: VendorFormValues) {
+  const confirm = useConfirm();
+  async function onSubmit(fields: VendorFormValues) {
     if (isEdit) {
-      updateVendor.mutate({ id: vendorId!, ...fields });
+      if (await confirm(saveConfirmation(fields.name || "this vendor"))) {
+        updateVendor.mutate({ id: vendorId!, ...fields });
+      }
     } else {
       createVendor.mutate(fields);
     }
