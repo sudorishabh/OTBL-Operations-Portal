@@ -2,7 +2,7 @@
 import React, { useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import { format } from "date-fns";
-import { CheckCircle2, FileDown } from "lucide-react";
+import { CheckCircle2, FileDown, Pencil } from "lucide-react";
 import { jobOrderSchemas } from "@pkg/schema";
 import { isAssessedLater } from "@pkg/utils";
 import { trpc } from "@/lib/trpc";
@@ -19,7 +19,11 @@ import JobOrderActivitiesTable, {
 } from "./job-order-activities-table";
 import type { JobOrder, JobOrderWorkOrder } from "./job-order-dialog";
 import type { JobOrderFormContent } from "./job-order-form-pdf";
-import { jobOrderPlace, sorLeftByRow } from "./restoration-display";
+import {
+  hasRecordedWork,
+  jobOrderPlace,
+  sorLeftByRow,
+} from "./restoration-display";
 import type { RestorationRate } from "./restoration-rates-table";
 import useJobOrderFormDownload from "./use-job-order-form-download";
 
@@ -55,7 +59,8 @@ const startingEntries = (jobOrder: JobOrder): JobOrderActivityEntries =>
       );
 
 // Records the work a job order got done, for the client's work completion
-// certificate, and downloads the certificate to print for signing.
+// certificate, and downloads the certificate to print for signing. Once the
+// work is recorded it opens to be read; editing it is asked for.
 const JobOrderCompletionDialog = ({
   restorationId,
   jobOrder,
@@ -72,6 +77,10 @@ const JobOrderCompletionDialog = ({
   const [entries, setEntries] = useState<JobOrderActivityEntries>({});
   // The certificate as saved, ready to download.
   const [saved, setSaved] = useState<JobOrderFormContent | null>(null);
+  const isRecorded = hasRecordedWork(jobOrder);
+  // A new certificate opens to be filled in; a recorded one to be read.
+  const [isEditing, setIsEditing] = useState(false);
+  const isReadOnly = isViewer || !isEditing;
   const { download, isDownloading } = useJobOrderFormDownload(
     workOrder,
     "completion",
@@ -79,12 +88,23 @@ const JobOrderCompletionDialog = ({
 
   // Filled in once as the dialog opens, so the refetch after saving doesn't
   // undo what is shown.
-  useEffect(() => {
-    if (!open) return;
+  const resetForm = () => {
     setCompletedOn(toDateInput(jobOrder.completed_on));
     setEntries(startingEntries(jobOrder));
+  };
+  useEffect(() => {
+    if (!open) return;
+    resetForm();
     setSaved(null);
+    setIsEditing(!isRecorded);
   }, [open]);
+
+  // Leaving an edit of recorded work puts back what is saved.
+  const cancelEdit = () => {
+    if (!isRecorded) return onClose();
+    resetForm();
+    setIsEditing(false);
+  };
 
   // The certificate uses up the schedule of rates as it reads now.
   const jobOrdersQuery = trpc.jobOrderQuery.getJobOrders.useQuery(
@@ -122,11 +142,8 @@ const JobOrderCompletionDialog = ({
       return;
     }
     // A certificate already saved is only changed once confirmed.
-    const hasSaved =
-      !!jobOrder.completed_on ||
-      (jobOrder.completion_activities ?? []).length > 0;
     if (
-      hasSaved &&
+      isRecorded &&
       !(await confirm(
         saveConfirmation(`${jobOrder.jo_number}'s work completion certificate`),
       ))
@@ -234,7 +251,7 @@ const JobOrderCompletionDialog = ({
               value={completedOn}
               onChange={setCompletedOn}
               clearable
-              disabled={isViewer}
+              disabled={isReadOnly}
               aria-label='Work completed on'
               className='h-9'
             />
@@ -247,17 +264,16 @@ const JobOrderCompletionDialog = ({
             <div>
               <h3 className='text-sm font-medium text-gray-900'>Work done</h3>
               <p className='mt-0.5 text-xs text-gray-500'>
-                Actual quantities and the dates the work was done, as they go on
-                the certificate. Until saved, the quantities are the job
-                order's. They use up the schedule of rates; SOR left counts them
-                as written here.
+                {isReadOnly
+                  ? "The actual quantities and dates recorded for the certificate. They use up the schedule of rates."
+                  : "Actual quantities and the dates the work was done, as they go on the certificate. Until saved, the quantities are the job order's. They use up the schedule of rates; SOR left counts them as written here."}
               </p>
             </div>
             <JobOrderActivitiesTable
               form='completion'
               entries={entries}
               sorLeft={sorLeft}
-              disabled={isViewer}
+              disabled={isReadOnly}
               onChange={(key, entry) =>
                 setEntries((prev) => ({ ...prev, [key]: entry }))
               }
@@ -274,15 +290,33 @@ const JobOrderCompletionDialog = ({
               disabled={isDownloading}
               onClick={() => download(certificate())}
             />
-            <div className='flex gap-2'>
-              <CustomButton
-                type='button'
-                variant='outline'
-                text={isViewer ? "Close" : "Cancel"}
-                disabled={isSaving}
-                onClick={onClose}
-              />
-              {!isViewer && (
+            {isReadOnly ? (
+              <div className='flex gap-2'>
+                <CustomButton
+                  type='button'
+                  variant='outline'
+                  text='Close'
+                  onClick={onClose}
+                />
+                {!isViewer && (
+                  <CustomButton
+                    type='button'
+                    variant='primary'
+                    Icon={Pencil}
+                    text='Edit work done'
+                    onClick={() => setIsEditing(true)}
+                  />
+                )}
+              </div>
+            ) : (
+              <div className='flex gap-2'>
+                <CustomButton
+                  type='button'
+                  variant='outline'
+                  text='Cancel'
+                  disabled={isSaving}
+                  onClick={cancelEdit}
+                />
                 <CustomButton
                   type='button'
                   variant='primary'
@@ -291,8 +325,8 @@ const JobOrderCompletionDialog = ({
                   disabled={isSaving}
                   onClick={save}
                 />
-              )}
-            </div>
+              </div>
+            )}
           </div>
         </div>
       )}

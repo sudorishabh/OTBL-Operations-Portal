@@ -1,8 +1,6 @@
 "use client";
 import React, { useState } from "react";
 import {
-  CheckCircle2,
-  ClipboardCheck,
   FileDown,
   HardHat,
   MoreHorizontal,
@@ -21,36 +19,30 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import JobOrderCompletionDialog from "./job-order-completion-dialog";
 import JobOrderVendorsDialog from "./job-order-vendors-dialog";
 import type { JobOrder, JobOrderWorkOrder } from "./job-order-dialog";
-import type { RestorationRate } from "./restoration-rates-table";
 import useJobOrderFormDownload from "./use-job-order-form-download";
 
 interface Props {
   restorationId: number;
   jobOrder: JobOrder;
   workOrder: JobOrderWorkOrder;
-  // The work order's restoration schedule of rates.
-  rates: RestorationRate[];
   onEdit: () => void;
 }
 
-// A job order's menu: its forms, then its vendors, edit and delete. Anyone
-// can download its forms. A job order with expenses can't be deleted; the
-// server says so.
+// A job order's menu, for acting on the job order itself: download its form,
+// edit it, choose its vendors and delete it. Its paperwork is on its row.
+// Anyone can download the form. A job order with expenses can't be deleted;
+// the server says so.
 const JobOrderActions = ({
   restorationId,
   jobOrder,
   workOrder,
-  rates,
   onEdit,
 }: Props) => {
   const isViewer = useIsViewer();
   const { download, isDownloading } = useJobOrderFormDownload(workOrder);
-  const [completionOpen, setCompletionOpen] = useState(false);
   const [vendorsOpen, setVendorsOpen] = useState(false);
-  const hasCompletion = jobOrder.completion_activities != null;
   const { handleError } = useApiError();
   const utils = trpc.useUtils();
 
@@ -90,19 +82,13 @@ const JobOrderActions = ({
             <FileDown className='size-4 text-gray-500' />
             {isDownloading ? "Downloading..." : "Download job order form"}
           </DropdownMenuItem>
-          <DropdownMenuItem onSelect={() => setCompletionOpen(true)}>
-            <ClipboardCheck className='size-4 text-gray-500' />
-            Work completion certificate
-            {hasCompletion && (
-              <CheckCircle2
-                aria-label='Work done saved'
-                className='ml-auto size-3.5 text-emerald-600'
-              />
-            )}
-          </DropdownMenuItem>
           {!isViewer && (
             <>
               <DropdownMenuSeparator />
+              <DropdownMenuItem onSelect={onEdit}>
+                <Pencil className='size-4 text-gray-500' />
+                Edit job order
+              </DropdownMenuItem>
               <DropdownMenuItem onSelect={() => setVendorsOpen(true)}>
                 <HardHat className='size-4 text-gray-500' />
                 Vendors
@@ -110,10 +96,7 @@ const JobOrderActions = ({
                   {jobOrder.vendors.length || "None yet"}
                 </span>
               </DropdownMenuItem>
-              <DropdownMenuItem onSelect={onEdit}>
-                <Pencil className='size-4 text-gray-500' />
-                Edit job order
-              </DropdownMenuItem>
+              <DropdownMenuSeparator />
               <DropdownMenuItem
                 disabled={deleteJobOrder.isPending}
                 onSelect={async () => {
@@ -130,15 +113,6 @@ const JobOrderActions = ({
           )}
         </DropdownMenuContent>
       </DropdownMenu>
-
-      <JobOrderCompletionDialog
-        restorationId={restorationId}
-        jobOrder={jobOrder}
-        workOrder={workOrder}
-        rates={rates}
-        open={completionOpen}
-        onClose={() => setCompletionOpen(false)}
-      />
 
       <JobOrderVendorsDialog
         restorationId={restorationId}

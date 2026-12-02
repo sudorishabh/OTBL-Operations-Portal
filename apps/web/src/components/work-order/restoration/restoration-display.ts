@@ -63,6 +63,12 @@ export const jobOrderPlace = (jobOrder: {
 export const isJobOrderClosed = (jobOrder: { documents: unknown }) =>
   toDocuments(jobOrder.documents).length > 0;
 
+// The work a job order got done is recorded once its work completion
+// certificate is first saved.
+export const hasRecordedWork = (jobOrder: {
+  completion_activities?: unknown[] | null;
+}) => jobOrder.completion_activities != null;
+
 // Every vendor the job orders give work to, once each.
 export const jobOrderVendorNames = (jobOrders: JobOrder[]) =>
   [
