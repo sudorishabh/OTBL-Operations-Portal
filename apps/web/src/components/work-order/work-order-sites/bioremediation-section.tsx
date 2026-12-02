@@ -105,6 +105,7 @@ const BioremediationSection = ({ workOrder, scheduleOfRates }: Props) => {
       created_at: s.created_at,
       users: s.users,
       measurement_sheets: s.measurement_sheets,
+      treatment_stage: s.treatment_stage,
     })),
   );
   // Every site of the work order, whatever the search.
