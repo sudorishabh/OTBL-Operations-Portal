@@ -202,6 +202,7 @@ export const workOrderSiteQueryRouter = router({
           const uploads = await ctx.db
             .select({
               id: workOrderSiteOperatorUploadTable.id,
+              code: workOrderSiteOperatorUploadTable.code,
               work_order_site_id:
                 workOrderSiteOperatorUploadTable.work_order_site_id,
               site_name: siteNameOrRestoration,
@@ -698,6 +699,7 @@ export const workOrderSiteQueryRouter = router({
             ctx.db
               .select({
                 id: workOrderSiteOperatorUploadTable.id,
+                code: workOrderSiteOperatorUploadTable.code,
                 work_order_site_id:
                   workOrderSiteOperatorUploadTable.work_order_site_id,
                 description: workOrderSiteOperatorUploadTable.description,
