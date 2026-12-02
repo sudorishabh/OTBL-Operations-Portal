@@ -55,6 +55,8 @@ export interface JobOrder {
   documents: unknown;
   invoices?: unknown;
   vendors: { id: number; name: string }[];
+  // Who added the job order; unknown for older ones.
+  created_by_name?: string | null;
 }
 
 // What the job order form takes from its work order.
