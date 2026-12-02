@@ -44,7 +44,11 @@ import {
   batchEffectiveWorkOrderStatuses,
   sorFullyConsumedSql,
 } from "./batch-effective-work-order-status";
-import { CODE_PREFIX, effectiveWorkOrderStatusFromDbOnly } from "@pkg/utils";
+import {
+  CODE_PREFIX,
+  effectiveWorkOrderStatusFromDbOnly,
+  treatmentProgress,
+} from "@pkg/utils";
 import { codeMatches } from "../../helper/record-code";
 
 const {
@@ -60,6 +64,8 @@ const {
   scheduleOfRatesTable,
   bioremediationContSoilTable,
   workOrderSiteExpenseTable,
+  bioSampleTable,
+  bioOilZappingTable,
 } = schema;
 
 export const workOrderQueryRouter = router({
@@ -447,12 +453,12 @@ export const workOrderQueryRouter = router({
             desc(workOrderSiteTable.id),
           );
 
-        // The page's operators and measurement sheets, two queries in all
-        // rather than two per site.
+        // The page's operators, measurement sheets, bio samples and oil
+        // zapping, four queries in all rather than four per site.
         const pageSiteIds = woSites.map((woSite) => woSite.id);
-        const [pageUsers, pageSheets] =
+        const [pageUsers, pageSheets, pageSamples, pageZapping] =
           pageSiteIds.length === 0
-            ? [[], []]
+            ? [[], [], [], []]
             : await Promise.all([
                 ctx.db
                   .select({
@@ -487,6 +493,28 @@ export const workOrderQueryRouter = router({
                       eq(workOrderSiteDocsTable.type, "measurement_sheet"),
                     ),
                   ),
+                ctx.db
+                  .select({
+                    work_order_site_id: bioSampleTable.work_order_site_id,
+                    tph_value: bioSampleTable.tph_value,
+                    application_month: bioSampleTable.application_month,
+                    sampled_on: bioSampleTable.sampled_on,
+                    created_at: bioSampleTable.created_at,
+                  })
+                  .from(bioSampleTable)
+                  .where(
+                    inArray(bioSampleTable.work_order_site_id, pageSiteIds),
+                  ),
+                ctx.db
+                  .select({
+                    work_order_site_id: bioOilZappingTable.work_order_site_id,
+                    applied_on: bioOilZappingTable.applied_on,
+                    created_at: bioOilZappingTable.created_at,
+                  })
+                  .from(bioOilZappingTable)
+                  .where(
+                    inArray(bioOilZappingTable.work_order_site_id, pageSiteIds),
+                  ),
               ]);
 
         const sitesWithDetails = woSites.map((woSite) => ({
@@ -497,6 +525,15 @@ export const workOrderQueryRouter = router({
           measurement_sheets: pageSheets.filter(
             (sheet) => sheet.work_order_site_id === woSite.id,
           ),
+          // The treatment milestone the site has reached, if any.
+          treatment_stage: treatmentProgress(
+            pageSamples.filter(
+              (sample) => sample.work_order_site_id === woSite.id,
+            ),
+            pageZapping.filter(
+              (entry) => entry.work_order_site_id === woSite.id,
+            ),
+          ).stage,
         }));
 
         const totalPages = Math.ceil(total / limit);

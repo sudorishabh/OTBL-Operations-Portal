@@ -1,11 +1,16 @@
 import React from "react";
-import { capitalFirstLetter } from "@pkg/utils";
+import {
+  capitalFirstLetter,
+  TREATMENT_MILESTONE_INFO,
+  type TreatmentMilestoneKey,
+} from "@pkg/utils";
 import { format } from "date-fns";
 import {
   CalendarDays,
   ChevronRight,
   FileText,
   MapPin,
+  Sprout,
   Users,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -25,6 +30,8 @@ interface Site {
   created_at: string;
   users: { user_id: number; user_name: string }[];
   measurement_sheets?: { id: number; document_url: string }[];
+  // The treatment milestone reached, or null before treatment starts.
+  treatment_stage: TreatmentMilestoneKey | null;
 }
 
 interface Props {
@@ -51,8 +58,8 @@ const formatDate = (value: string, pattern: string) => {
   return isNaN(date.getTime()) ? "—" : format(date, pattern);
 };
 
-// One site: where it is, its dates, who works it, and its measurement
-// sheets. The whole card opens the site.
+// One site: where it is, its dates, who works it, its treatment stage and
+// its measurement sheets. The whole card opens the site.
 const SiteCard = ({
   site,
   onOpen,
@@ -134,6 +141,16 @@ const SiteCard = ({
             </span>
           ) : (
             <span className='text-gray-400'>No operators yet</span>
+          )}
+        </p>
+        <p className='flex min-w-0 items-center gap-1.5'>
+          <Sprout className='size-3.5 shrink-0 text-gray-400' />
+          {site.treatment_stage ? (
+            <span>
+              {TREATMENT_MILESTONE_INFO[site.treatment_stage].label} stage
+            </span>
+          ) : (
+            <span className='text-gray-400'>Treatment not started</span>
           )}
         </p>
       </div>

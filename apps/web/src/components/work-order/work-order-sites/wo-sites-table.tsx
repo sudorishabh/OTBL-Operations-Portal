@@ -1,7 +1,11 @@
 import React from "react";
 import { format } from "date-fns";
 import { ChevronRight, FileText } from "lucide-react";
-import { capitalFirstLetter } from "@pkg/utils";
+import {
+  capitalFirstLetter,
+  TREATMENT_MILESTONE_INFO,
+  type TreatmentMilestoneKey,
+} from "@pkg/utils";
 import { cn } from "@/lib/utils";
 import { formatDateRange, scheduleNote } from "@/lib/wo-site-display";
 import {
@@ -38,6 +42,8 @@ interface Site {
   created_at: string;
   users: { user_id: number; user_name: string }[];
   measurement_sheets?: { id: number; document_url: string }[];
+  // The treatment milestone reached, or null before treatment starts.
+  treatment_stage: TreatmentMilestoneKey | null;
 }
 
 interface Props {
@@ -60,8 +66,8 @@ const addedOn = (value: string) => {
 };
 
 // A work order's sites in the portal's list table look: each site, where it
-// is, its dates, its operators, its measurement sheets and its status. The
-// whole row opens the site.
+// is, its dates, its operators, its measurement sheets, its treatment stage
+// and its status. The whole row opens the site.
 const WOSitesTable = ({ sites, onSiteClick }: Props) => (
   <div className={LIST_FRAME}>
     <div className='overflow-x-auto'>
@@ -73,6 +79,7 @@ const WOSitesTable = ({ sites, onSiteClick }: Props) => (
             <TableHead className={LIST_HEAD}>Dates</TableHead>
             <TableHead className={LIST_HEAD}>Operators</TableHead>
             <TableHead className={LIST_HEAD}>Measurement sheets</TableHead>
+            <TableHead className={LIST_HEAD}>Stage</TableHead>
             <TableHead className={LIST_HEAD}>Status</TableHead>
             <TableHead className={cn(LIST_HEAD, "w-10")}>
               <span className='sr-only'>Open</span>
@@ -83,7 +90,7 @@ const WOSitesTable = ({ sites, onSiteClick }: Props) => (
           {sites.length === 0 ? (
             <TableRow className={cn(LIST_ROW, "hover:bg-transparent")}>
               <TableCell
-                colSpan={7}
+                colSpan={8}
                 className={cn(LIST_CELL, "py-8 text-center text-gray-500")}>
                 No sites found.
               </TableCell>
@@ -177,6 +184,13 @@ const WOSitesTable = ({ sites, onSiteClick }: Props) => (
                       </span>
                     ) : (
                       <span className='text-gray-400'>—</span>
+                    )}
+                  </TableCell>
+                  <TableCell className={cn(LIST_CELL, "whitespace-nowrap")}>
+                    {site.treatment_stage ? (
+                      TREATMENT_MILESTONE_INFO[site.treatment_stage].label
+                    ) : (
+                      <span className='text-gray-400'>Not started</span>
                     )}
                   </TableCell>
                   <TableCell className={LIST_CELL}>
