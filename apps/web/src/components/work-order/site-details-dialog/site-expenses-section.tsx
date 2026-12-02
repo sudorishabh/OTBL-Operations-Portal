@@ -1646,7 +1646,7 @@ const SiteExpensesSection = ({
                 badge: jobOrder.jo_number,
                 badgeNode: <JobOrderChip jobOrder={jobOrder} />,
                 title: jobOrderPlace(jobOrder),
-                meta: formatDateRange(jobOrder.start_date, jobOrder.end_date),
+                meta: `${jobOrder.code} · ${formatDateRange(jobOrder.start_date, jobOrder.end_date)}`,
                 total: groupSummary?.byJobOrder?.[String(jobOrder.id)] ?? 0,
                 vendors: jobOrder.vendors,
                 records: records.filter((r) => r.jobOrderId === jobOrder.id),

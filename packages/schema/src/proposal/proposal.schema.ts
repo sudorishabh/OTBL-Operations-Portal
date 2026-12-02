@@ -1,6 +1,5 @@
 import { z } from "zod";
 import {
-  codeValidator,
   titleValidator,
   longDescriptionValidator,
   positiveIntValidator,
@@ -12,8 +11,8 @@ import {
 } from "../validators";
 import { processTypeEnum } from "../work-order/work-order.schema";
 
+// A proposal's code is numbered when it is added, so it isn't typed in.
 export const baseProposalSchema = z.object({
-  code: codeValidator,
   title: titleValidator,
   description: longDescriptionValidator,
   documents: documentsValidator,
@@ -54,7 +53,8 @@ export const getProposalsByClientSchema = z.object({
   // The page to load; named for tRPC's infinite queries.
   cursor: pageValidator.optional(),
   limit: limitValidator.unwrap().default(PROPOSALS_PAGE_SIZE),
-  // Matches the code or title of the proposal or its work order.
+  // Matches the code, reference number or title of the proposal, or its
+  // work order's code or purchase order.
   search: searchQueryValidator,
   workOrder: proposalWorkOrderFilterEnum.default("all"),
   proposalStatus: z

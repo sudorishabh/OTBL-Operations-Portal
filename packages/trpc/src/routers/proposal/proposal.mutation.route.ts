@@ -1,10 +1,11 @@
 import { eq } from "drizzle-orm";
 import { schema } from "@pkg/db";
-import { constants } from "@pkg/utils";
+import { CODE_PREFIX, constants } from "@pkg/utils";
 import { router } from "../../trpc";
 import { adminProcedure } from "../../middleware";
 import { notFound, fromDatabaseError, businessRule } from "../../errors";
 import { handleMutation } from "../../helper/typed-handler";
+import { nextCode } from "../../helper/record-code";
 import { proposalSchemas } from "@pkg/schema";
 
 const { proposalTable, clientTable, officeTable } = schema;
@@ -37,17 +38,25 @@ export const proposalMutationRouter = router({
         }
 
         try {
-          const result = await ctx.db.insert(proposalTable).values({
-            ...input,
-            // Legacy single-document column, kept until it is dropped.
-            document_key: input.documents[0]!.url,
-            status: constants.PROPOSAL_STATUS.PENDING,
+          // Numbered in the transaction that adds it, so two proposals
+          // added at once can't take the same code.
+          const { proposalId, code } = await ctx.db.transaction(async (tx) => {
+            const code = await nextCode(
+              tx,
+              proposalTable,
+              CODE_PREFIX.PROPOSAL,
+            );
+            const [result] = await tx.insert(proposalTable).values({
+              ...input,
+              code,
+              // Legacy single-document column, kept until it is dropped.
+              document_key: input.documents[0]!.url,
+              status: constants.PROPOSAL_STATUS.PENDING,
+            });
+            return { proposalId: result.insertId, code };
           });
 
-          return {
-            success: true,
-            proposalId: result[0].insertId,
-          };
+          return { success: true, proposalId, code };
         } catch (error) {
           throw fromDatabaseError(error, "Creating proposal");
         }

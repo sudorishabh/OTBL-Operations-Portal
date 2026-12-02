@@ -344,6 +344,27 @@
       "when": 1796202674570,
       "tag": "0048_work_order_mobilization_certificate",
       "breakpoints": true
+    },
+    {
+      "idx": 49,
+      "version": "5",
+      "when": 1796202938452,
+      "tag": "0049_proposal_codes",
+      "breakpoints": true
+    },
+    {
+      "idx": 50,
+      "version": "5",
+      "when": 1796203100236,
+      "tag": "0050_job_order_codes",
+      "breakpoints": true
+    },
+    {
+      "idx": 51,
+      "version": "5",
+      "when": 1796203341673,
+      "tag": "0051_operator_upload_codes",
+      "breakpoints": true
     }
   ]
 }

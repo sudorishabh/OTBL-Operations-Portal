@@ -261,7 +261,8 @@ export function WorkOrderOperatorUploadsDialog({
   );
 }
 
-// One upload: its file, where it came from, and who uploaded it when.
+// One upload: its code and file, where it came from, and who uploaded it
+// when.
 const UploadItem = ({ row }: { row: UploadRow }) => {
   const processInfo = PROCESSES.find(
     (option) => option.value === row.process_type,
@@ -293,14 +294,17 @@ const UploadItem = ({ row }: { row: UploadRow }) => {
       )}
 
       <div className='min-w-0 flex-1 space-y-1'>
-        <a
-          href={row.document_url}
-          target='_blank'
-          rel='noopener noreferrer'
-          className='inline-flex max-w-full items-center gap-1 font-medium text-gray-900 hover:text-emerald-700 hover:underline'>
-          <span className='truncate'>{fileName}</span>
-          <ExternalLink className='size-3 shrink-0 opacity-60' />
-        </a>
+        <div className='flex min-w-0 items-center gap-1.5'>
+          <RecordCode code={row.code} />
+          <a
+            href={row.document_url}
+            target='_blank'
+            rel='noopener noreferrer'
+            className='inline-flex min-w-0 items-center gap-1 font-medium text-gray-900 hover:text-emerald-700 hover:underline'>
+            <span className='truncate'>{fileName}</span>
+            <ExternalLink className='size-3 shrink-0 opacity-60' />
+          </a>
+        </div>
         <div className='flex flex-wrap items-center gap-1.5 text-xs text-gray-600'>
           {processInfo && (
             <span

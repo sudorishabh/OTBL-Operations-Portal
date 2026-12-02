@@ -192,7 +192,10 @@ export const proposalTable = mysqlTable(
     office_id: int("office_id")
       .notNull()
       .references(() => officeTable.id, { onDelete: "cascade" }),
-    code: varchar("code", { length: 255 }).notNull().unique(),
+    // The proposal's own code, such as PRP-0005, numbered as it is added.
+    code: varchar("code", { length: 20 }).notNull().unique(),
+    // The code typed for a proposal added before proposals were numbered.
+    reference_number: varchar("reference_number", { length: 255 }),
     title: varchar("title", { length: 255 }).notNull(),
     document_key: varchar("document_key", { length: 255 }).notNull(),
     documents: json("documents").$type<StoredDocumentRow[]>(),
@@ -502,6 +505,8 @@ export const workOrderSiteOperatorUploadTable = mysqlTable(
     uploaded_by_user_id: int("uploaded_by_user_id")
       .notNull()
       .references(() => userTable.id, { onDelete: "cascade" }),
+    // The upload's own code, such as UPL-0031, numbered as it is added.
+    code: varchar("code", { length: 20 }).notNull().unique(),
     description: text("description").notNull(),
     file_name: varchar("file_name", { length: 512 }),
     document_url: text("document_url").notNull(),
@@ -695,6 +700,9 @@ export const jobOrderTable = mysqlTable(
     work_order_site_id: int("work_order_site_id")
       .notNull()
       .references(() => workOrderSiteTable.id, { onDelete: "cascade" }),
+    // The job order's own code, such as JOB-0004, numbered as it is added.
+    // It is the portal's, apart from the job number the client gives it.
+    code: varchar("code", { length: 20 }).notNull().unique(),
     jo_number: varchar("jo_number", { length: 255 }).notNull(),
     start_date: timestamp("start_date").notNull(),
     end_date: timestamp("end_date").notNull(),

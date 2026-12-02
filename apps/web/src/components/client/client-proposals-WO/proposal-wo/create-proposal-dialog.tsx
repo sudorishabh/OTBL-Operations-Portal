@@ -37,7 +37,6 @@ type ProposalFormInput = z.input<typeof proposalFormSchema>;
 type ProposalFormValues = z.output<typeof proposalFormSchema>;
 
 const EMPTY_FORM: ProposalFormInput = {
-  code: "",
   title: "",
   description: "",
   office_id: undefined as unknown as number,
@@ -86,9 +85,9 @@ const CreateProposalDialog = ({ clientId }: Props) => {
   const utils = trpc.useUtils();
 
   const addProposal = trpc.proposalMutation.createProposal.useMutation({
-    onSuccess: () => {
+    onSuccess: (data: { code: string }) => {
       utils.proposalQuery.getProposalsByClient.invalidate();
-      toast.success("Proposal added");
+      toast.success(`Proposal ${data.code} added`);
       handleCloseDialog();
     },
     onError: (error: any) => {
@@ -139,7 +138,6 @@ const CreateProposalDialog = ({ clientId }: Props) => {
   useEffect(() => {
     if (!editingProposal) return;
     form.reset({
-      code: editingProposal.code,
       title: editingProposal.title,
       description: editingProposal.description ?? "",
       office_id: editingProposal.office_id,
@@ -187,7 +185,9 @@ const CreateProposalDialog = ({ clientId }: Props) => {
     <DialogWindow
       title={isEditMode ? "Edit Proposal" : "Add Proposal"}
       description={
-        isEditMode ? "Update the proposal's details" : "Add a new proposal"
+        isEditMode
+          ? `Update ${editingProposal?.code ?? "the proposal"}'s details`
+          : "Add a new proposal; its code is given when it is saved"
       }
       open={isOpenDialog}
       size='lg'
@@ -197,9 +197,9 @@ const CreateProposalDialog = ({ clientId }: Props) => {
           <div className='grid grid-cols-1 md:grid-cols-2 gap-4'>
             <CustomInput
               control={form.control}
-              fieldName='code'
-              Label='Code'
-              placeholder='Enter code'
+              fieldName='title'
+              Label='Title'
+              placeholder='Enter title'
             />
 
             <CustomInput
@@ -210,13 +210,6 @@ const CreateProposalDialog = ({ clientId }: Props) => {
               placeholder='Select date'
             />
           </div>
-
-          <CustomInput
-            control={form.control}
-            fieldName='title'
-            Label='Title'
-            placeholder='Enter title'
-          />
 
           <CustomInput
             control={form.control}

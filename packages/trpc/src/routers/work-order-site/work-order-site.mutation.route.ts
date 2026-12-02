@@ -9,6 +9,7 @@ import {
 } from "../../access-scope";
 import { assertOfficeMember } from "../../helper/office-permissions";
 import { handleMutation } from "../../helper/typed-handler";
+import { nextCode } from "../../helper/record-code";
 import { z } from "zod";
 import {
   businessRule,
@@ -16,7 +17,7 @@ import {
   notFound,
   validationError,
 } from "../../errors";
-import { constants } from "@pkg/utils";
+import { CODE_PREFIX, constants } from "@pkg/utils";
 import { validators } from "@pkg/schema";
 import {
   getSharePointConfig,
@@ -233,22 +234,34 @@ export const workOrderSiteMutationRouter = router({
           input.work_order_site_id,
         );
 
+        // Numbered in the transaction that adds it, so two uploads added at
+        // once can't take the same code.
         try {
-          const [result] = await ctx.db
-            .insert(workOrderSiteOperatorUploadTable)
-            .values({
-              work_order_site_id: input.work_order_site_id,
-              uploaded_by_user_id: userId,
-              description: input.description,
-              document_url: input.document_url,
-              document_id: input.document_id,
-              file_name: input.file_name,
-            });
+          const { id, code } = await ctx.db.transaction(async (tx) => {
+            const code = await nextCode(
+              tx,
+              workOrderSiteOperatorUploadTable,
+              CODE_PREFIX.OPERATOR_UPLOAD,
+            );
+            const [result] = await tx
+              .insert(workOrderSiteOperatorUploadTable)
+              .values({
+                work_order_site_id: input.work_order_site_id,
+                uploaded_by_user_id: userId,
+                code,
+                description: input.description,
+                document_url: input.document_url,
+                document_id: input.document_id,
+                file_name: input.file_name,
+              });
+            return { id: Number(result.insertId), code };
+          });
 
           return {
             success: true,
-            id: Number(result.insertId),
-            message: "Document uploaded successfully",
+            id,
+            code,
+            message: `Document ${code} uploaded successfully`,
           };
         } catch (error) {
           throw fromDatabaseError(error, "Creating operator upload");

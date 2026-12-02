@@ -17,8 +17,9 @@ interface Props {
 }
 
 // A proposal in its row, with everything there is to know about it: its code
-// and approval status over the title, when it went in, its documents and
-// description. Admins approve, reject and edit it from its menu.
+// (and any code typed before proposals were numbered) and approval status
+// over the title, when it went in, its documents and description. Admins
+// approve, reject and edit it from its menu.
 const ProposalCell = ({ proposal }: Props) => {
   const isAdmin = useIsAdmin();
   const documents = toDocuments(proposal?.documents);
@@ -34,8 +35,18 @@ const ProposalCell = ({ proposal }: Props) => {
         <>
           <span
             className='min-w-0 truncate font-mono text-xs font-medium text-gray-500'
-            title={proposal?.code}>
+            title={
+              proposal?.reference_number
+                ? `${proposal.code}, formerly ${proposal.reference_number}`
+                : proposal?.code
+            }>
             {proposal?.code}
+            {proposal?.reference_number && (
+              <span className='font-normal text-gray-400'>
+                {" "}
+                · {proposal.reference_number}
+              </span>
+            )}
           </span>
           <Pill className={cn("shrink-0", status.pill)}>{status.label}</Pill>
         </>

@@ -146,6 +146,7 @@ export const vendorExpenseWhere = (
           like(e.description, term),
           like(e.invoice_number, term),
           like(contractOrderTable.code, term),
+          like(jobOrderTable.code, term),
           like(jobOrderTable.jo_number, term),
           like(siteNameOrRestoration, term),
           like(workOrderTable.code, term),

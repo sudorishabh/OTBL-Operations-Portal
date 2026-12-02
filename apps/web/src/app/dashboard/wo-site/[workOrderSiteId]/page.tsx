@@ -49,6 +49,7 @@ import toast from "react-hot-toast";
 import { Skeleton } from "@/components/ui/skeleton";
 import { SkeletonRegion, TextLine } from "@/components/skeleton/parts";
 import PageBreadcrumbs from "@/components/shared/page-breadcrumbs";
+import RecordCode from "@/components/shared/record-code";
 
 const { MAX_DOCUMENTS, PHOTO_EXTENSIONS } = constants;
 
@@ -626,16 +627,19 @@ export default function WoSiteOperatorUploadPage() {
                 key={doc.id}
                 className='flex items-start gap-3 py-3 first:pt-0 last:pb-0'>
                 <div className='min-w-0 flex-1'>
-                  <a
-                    href={doc.document_url}
-                    target='_blank'
-                    rel='noopener noreferrer'
-                    className='inline-flex max-w-full items-center gap-1 text-[13.5px] font-medium text-gray-900 transition-colors hover:text-emerald-700'>
-                    <span className='truncate'>
-                      {doc.file_name ?? `Document ${doc.id}`}
-                    </span>
-                    <ExternalLink className='size-3.5 shrink-0 text-gray-400' />
-                  </a>
+                  <div className='flex min-w-0 items-center gap-1.5'>
+                    <RecordCode code={doc.code} />
+                    <a
+                      href={doc.document_url}
+                      target='_blank'
+                      rel='noopener noreferrer'
+                      className='inline-flex min-w-0 items-center gap-1 text-[13.5px] font-medium text-gray-900 transition-colors hover:text-emerald-700'>
+                      <span className='truncate'>
+                        {doc.file_name ?? `Document ${doc.id}`}
+                      </span>
+                      <ExternalLink className='size-3.5 shrink-0 text-gray-400' />
+                    </a>
+                  </div>
 
                   {doc.description && (
                     <p className='mt-0.5 line-clamp-2 text-[12.5px] text-gray-500'>
