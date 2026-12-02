@@ -249,9 +249,9 @@ interface Props {
   showEstimateTable?: boolean;
   // Extra buttons beside Add Expense.
   headerActions?: React.ReactNode;
-  // Each restoration job order's status, such as its certificates, and its
-  // menu, such as edit and delete.
-  jobOrderStatus?: (jobOrder: JobOrder) => React.ReactNode;
+  // Each restoration job order's paperwork, such as its certificates, shown
+  // under its number and title, and its menu, such as edit and delete.
+  jobOrderPaperwork?: (jobOrder: JobOrder) => React.ReactNode;
   jobOrderActions?: (jobOrder: JobOrder) => React.ReactNode;
 }
 
@@ -260,7 +260,7 @@ const SiteExpensesSection = ({
   processType,
   showEstimateTable = true,
   headerActions,
-  jobOrderStatus,
+  jobOrderPaperwork,
   jobOrderActions,
 }: Props) => {
   const utils = trpc.useUtils();
@@ -975,8 +975,11 @@ const SiteExpensesSection = ({
     // Adds an expense on it, under the vendor chosen in the dialog. Left out
     // where expenses aren't added at the site, as on a purchase order.
     onAdd?: () => void;
-    // Where it stands, such as a job order's certificates.
+    // Where it stands, such as a purchase order costed by itself.
     status?: React.ReactNode;
+    // A second line under its number and title, such as a job order's
+    // paperwork.
+    details?: React.ReactNode;
     menu?: React.ReactNode;
     // Why its expenses are locked, such as a job order closed by its
     // certificate. It then takes no more and starts folded.
@@ -1127,42 +1130,46 @@ const SiteExpensesSection = ({
             take the first line, and what it has cost and its actions the
             next. */}
         <div className='flex flex-wrap items-center gap-x-3 gap-y-2 px-3 py-2.5'>
-          <div className='flex min-w-0 flex-1 items-center gap-2 @max-3xl:basis-full'>
-            <button
-              type='button'
-              onClick={() => toggleGroup(group.key)}
-              aria-expanded={isOpen}
-              aria-label={`${isOpen ? "Hide" : "Show"} ${group.badge}'s expenses`}
-              className='-m-0.5 shrink-0 rounded p-0.5 text-gray-400 transition-colors hover:text-gray-600'>
-              <ChevronRight
-                className={cn("size-4 transition-transform", isOpen && "rotate-90")}
-              />
-            </button>
-            {/* Its own control, so it isn't inside the toggle. */}
-            {group.badgeNode}
-            {/* The rest opens and closes it too, for the mouse; the arrow is
-                the keyboard's way. */}
-            <div
-              onClick={() => toggleGroup(group.key)}
-              className='flex min-w-0 flex-1 cursor-pointer select-none items-center gap-2'>
-              {!group.badgeNode && (
-                <span
-                  className={cn(
-                    "shrink-0 rounded px-1.5 py-0.5 text-[11px] font-semibold ring-1 ring-inset",
-                    badgeTone,
-                  )}>
-                  {group.badge}
+          <div className='min-w-0 flex-1 @max-3xl:basis-full'>
+            <div className='flex min-w-0 items-center gap-2'>
+              <button
+                type='button'
+                onClick={() => toggleGroup(group.key)}
+                aria-expanded={isOpen}
+                aria-label={`${isOpen ? "Hide" : "Show"} ${group.badge}'s expenses`}
+                className='-m-0.5 shrink-0 rounded p-0.5 text-gray-400 transition-colors hover:text-gray-600'>
+                <ChevronRight
+                  className={cn("size-4 transition-transform", isOpen && "rotate-90")}
+                />
+              </button>
+              {/* Its own control, so it isn't inside the toggle. */}
+              {group.badgeNode}
+              {/* The rest opens and closes it too, for the mouse; the arrow is
+                  the keyboard's way. */}
+              <div
+                onClick={() => toggleGroup(group.key)}
+                className='flex min-w-0 flex-1 cursor-pointer select-none items-center gap-2'>
+                {!group.badgeNode && (
+                  <span
+                    className={cn(
+                      "shrink-0 rounded px-1.5 py-0.5 text-[11px] font-semibold ring-1 ring-inset",
+                      badgeTone,
+                    )}>
+                    {group.badge}
+                  </span>
+                )}
+                <span className='truncate text-sm font-medium text-gray-900'>
+                  {group.title}
                 </span>
-              )}
-              <span className='truncate text-sm font-medium text-gray-900'>
-                {group.title}
-              </span>
-              {group.meta && (
-                <span className='hidden shrink-0 text-xs text-gray-400 md:inline'>
-                  {group.meta}
-                </span>
-              )}
+                {group.meta && (
+                  <span className='hidden shrink-0 text-xs text-gray-400 md:inline'>
+                    {group.meta}
+                  </span>
+                )}
+              </div>
             </div>
+            {/* Under the number and title, past the arrow. */}
+            {group.details && <div className='mt-1.5 pl-6'>{group.details}</div>}
           </div>
           {group.status}
           {group.closedNote ? (
@@ -1656,7 +1663,7 @@ const SiteExpensesSection = ({
                 closedNote: isJobOrderClosed(jobOrder)
                   ? `Closed, as ${jobOrder.jo_number}'s completion certificate is uploaded. Remove the certificate to reopen it.`
                   : undefined,
-                status: jobOrderStatus?.(jobOrder),
+                details: jobOrderPaperwork?.(jobOrder),
                 menu: jobOrderActions?.(jobOrder),
               })),
             },
