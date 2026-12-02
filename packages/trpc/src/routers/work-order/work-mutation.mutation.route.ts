@@ -377,6 +377,34 @@ export const workOrderMutationRouter = router({
       }),
     ),
 
+  // The work order's office operators and admins upload its mobilization
+  // certificate once it is created.
+  setMobilizationCertificate: protectedProcedure
+    .input(workOrderSchemas.setMobilizationCertificateSchema)
+    .mutation(
+      handleMutation(async ({ input, ctx }) => {
+        const [workOrder] = await ctx.db
+          .select({ office_id: workOrderTable.office_id })
+          .from(workOrderTable)
+          .where(eq(workOrderTable.id, input.id));
+
+        if (!workOrder) {
+          throw notFound("Work order", input.id);
+        }
+        await assertOfficeMember(ctx, workOrder.office_id);
+
+        try {
+          await ctx.db
+            .update(workOrderTable)
+            .set({ mobilization_documents: input.mobilization_documents })
+            .where(eq(workOrderTable.id, input.id));
+          return { success: true };
+        } catch (error) {
+          throw fromDatabaseError(error, "Saving mobilization certificate");
+        }
+      }),
+    ),
+
   createWorkOrderSite: protectedProcedure
     .input(workOrderSchemas.createWorkOrderSiteSchema)
     .mutation(

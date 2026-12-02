@@ -2,6 +2,7 @@ import { z } from "zod";
 import {
   agreementNumberValidator,
   documentsValidator,
+  optionalDocumentsValidator,
   positiveIntValidator,
   longDescriptionValidator,
   searchQueryValidator,
@@ -234,6 +235,13 @@ export const updateScheduleOfRatesSchema = z.object({
 
 export const approveWorkOrderSchema = z.object({
   id: positiveIntValidator,
+});
+
+// The mobilization certificate is uploaded after the work order is created,
+// so it is saved on its own; an empty list removes it.
+export const setMobilizationCertificateSchema = z.object({
+  id: positiveIntValidator,
+  mobilization_documents: optionalDocumentsValidator,
 });
 
 export const deleteWorkOrderSchema = z.object({
