@@ -3,6 +3,7 @@ import React, { useState } from "react";
 import { ExternalLink, FileBadge, Upload } from "lucide-react";
 import toast from "react-hot-toast";
 import { trpc } from "@/lib/trpc";
+import { saveConfirmation, useConfirm } from "@/contexts/ConfirmContext";
 import { cn } from "@/lib/utils";
 import { useApiError } from "@/hooks/useApiError";
 import { useSharePointUpload } from "@/hooks/useSharePointUpload";
@@ -65,7 +66,14 @@ const WorkOrderMobilizationCertificate = ({
     setOpen(true);
   };
 
+  const confirm = useConfirm();
   const save = async () => {
+    if (
+      isUploaded &&
+      !(await confirm(saveConfirmation("the mobilization certificate")))
+    ) {
+      return;
+    }
     const uploaded = files.length > 0 ? await uploadFiles(files) : [];
     if (!uploaded) return;
     saveDocuments.mutate({

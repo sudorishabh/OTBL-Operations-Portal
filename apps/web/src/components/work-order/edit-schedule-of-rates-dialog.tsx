@@ -5,6 +5,7 @@ import toast from "react-hot-toast";
 import { constants } from "@pkg/utils";
 import type { workOrderTypes } from "@pkg/schema";
 import { trpc } from "@/lib/trpc";
+import { saveConfirmation, useConfirm } from "@/contexts/ConfirmContext";
 import { useApiError } from "@/hooks/useApiError";
 import { cn } from "@/lib/utils";
 import DialogWindow from "@/components/shared/dialog-window";
@@ -164,7 +165,8 @@ const EditScheduleOfRatesDialog = ({
     });
   };
 
-  const save = () => {
+  const confirm = useConfirm();
+  const save = async () => {
     const invalid = rows.find(
       (row) => !(draftQuantity(row) > 0) || !(draftRate(row) > 0),
     );
@@ -176,6 +178,13 @@ const EditScheduleOfRatesDialog = ({
       );
       return;
     }
+    const confirmed = await confirm(
+      saveConfirmation(
+        "the schedule of rates",
+        "Budgets and what is left for the sites are worked out again from the new quantities and rates.",
+      ),
+    );
+    if (!confirmed) return;
 
     updateRates.mutate({
       work_order_id: workOrderId!,

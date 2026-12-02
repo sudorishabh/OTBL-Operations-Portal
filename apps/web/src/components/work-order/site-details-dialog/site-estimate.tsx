@@ -1,6 +1,10 @@
 import React, { useState, useEffect, useCallback } from "react";
 import { trpc } from "@/lib/trpc";
-import { deleteConfirmation, useConfirm } from "@/contexts/ConfirmContext";
+import {
+  deleteConfirmation,
+  saveConfirmation,
+  useConfirm,
+} from "@/contexts/ConfirmContext";
 import { cn } from "@/lib/utils";
 import { constants } from "@pkg/utils";
 import { Calculator, Pencil } from "lucide-react";
@@ -269,6 +273,14 @@ const EstimateForm = ({
 
     if (savedDocs.length + pendingDocs.length === 0) {
       toast.error("Please upload the Estimate document.");
+      return;
+    }
+
+    // Changing a saved estimate is asked about before anything uploads.
+    if (
+      hasExistingData &&
+      !(await confirm(saveConfirmation("the site's estimate")))
+    ) {
       return;
     }
 

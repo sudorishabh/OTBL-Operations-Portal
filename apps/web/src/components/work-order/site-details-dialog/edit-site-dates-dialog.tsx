@@ -7,6 +7,7 @@ import toast from "react-hot-toast";
 import { z } from "zod";
 import { workOrderSchemas } from "@pkg/schema";
 import { trpc } from "@/lib/trpc";
+import { saveConfirmation, useConfirm } from "@/contexts/ConfirmContext";
 import { useApiError } from "@/hooks/useApiError";
 import DialogWindow from "@/components/shared/dialog-window";
 import CustomButton from "@/components/shared/btn";
@@ -36,6 +37,7 @@ const EditSiteDatesDialog = ({ woSiteId, date, endDate }: Props) => {
     resolver: zodResolver(datesSchema),
   });
 
+  const confirm = useConfirm();
   const updateDates =
     trpc.workOrderMutation.updateWorkOrderSiteDates.useMutation({
       onSuccess: async () => {
@@ -78,7 +80,11 @@ const EditSiteDatesDialog = ({ woSiteId, date, endDate }: Props) => {
         }}>
         <Form {...form}>
           <CustomForm
-            onSubmit={form.handleSubmit((values) => updateDates.mutate(values))}>
+            onSubmit={form.handleSubmit(async (values) => {
+              if (await confirm(saveConfirmation("the site's dates"))) {
+                updateDates.mutate(values);
+              }
+            })}>
             <div className='grid grid-cols-1 gap-4 sm:grid-cols-2'>
               <CustomInput
                 control={form.control}

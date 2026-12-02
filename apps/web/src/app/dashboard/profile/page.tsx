@@ -248,7 +248,10 @@ export default function ProfilePage() {
                   <form
                     onSubmit={profileForm.handleSubmit(async (values) => {
                       if (await confirm(saveConfirmation("your profile"))) {
-                        updateProfile.mutate({ ...values, password: undefined });
+                        updateProfile.mutate({
+                          ...values,
+                          password: undefined,
+                        });
                       }
                     })}
                     className='space-y-4'>
