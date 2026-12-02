@@ -192,7 +192,10 @@ export const proposalTable = mysqlTable(
     office_id: int("office_id")
       .notNull()
       .references(() => officeTable.id, { onDelete: "cascade" }),
-    code: varchar("code", { length: 255 }).notNull().unique(),
+    // The proposal's own code, such as PRP-0005, numbered as it is added.
+    code: varchar("code", { length: 20 }).notNull().unique(),
+    // The code typed for a proposal added before proposals were numbered.
+    reference_number: varchar("reference_number", { length: 255 }),
     title: varchar("title", { length: 255 }).notNull(),
     document_key: varchar("document_key", { length: 255 }).notNull(),
     documents: json("documents").$type<StoredDocumentRow[]>(),
