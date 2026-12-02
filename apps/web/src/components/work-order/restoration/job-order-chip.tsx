@@ -128,6 +128,10 @@ const JobOrderDetails = ({ jobOrder }: { jobOrder: JobOrder }) => {
         <div className='flex items-center justify-between gap-3'>
           <p className='font-mono text-xs font-semibold text-purple-700'>
             {jobOrder.jo_number}
+            <span className='font-medium text-gray-400'>
+              {" "}
+              · {jobOrder.code}
+            </span>
           </p>
           <span
             className={cn(

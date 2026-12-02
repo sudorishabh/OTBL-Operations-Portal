@@ -45,6 +45,8 @@ type ContractOrderRow = WorkRow & {
   order_date: string | Date;
 };
 type JobOrderRow = WorkRow & {
+  // The portal's own code, apart from the client's job number.
+  code: string;
   jo_number: string;
   installation_name: string | null;
   location: string | null;
@@ -278,6 +280,9 @@ export const VendorJobOrdersTable = ({
               <TableCell className={cellClass}>
                 <span className='font-mono font-medium'>
                   {jobOrder.jo_number}
+                </span>
+                <span className='ml-1.5 font-mono text-[11px] text-gray-400'>
+                  {jobOrder.code}
                 </span>
                 <span className='ml-2 text-gray-500'>
                   {jobOrderPlace(jobOrder)}

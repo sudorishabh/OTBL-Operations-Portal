@@ -30,6 +30,9 @@ import JobOrderVendorsDialog, {
 // have a description.
 export interface JobOrder {
   id: number;
+  // The portal's own code, such as JOB-0004, apart from the client's job
+  // number.
+  code: string;
   jo_number: string;
   start_date: string | Date;
   end_date: string | Date;
@@ -192,6 +195,7 @@ const JobOrderDialog = ({
   // The job order as saved, ready to download as the client's form.
   const [saved, setSaved] = useState<JobOrderFormContent | null>(null);
   const [savedId, setSavedId] = useState<number | null>(null);
+  const [savedCode, setSavedCode] = useState<string | null>(null);
   // A new job order whose vendors are being chosen, once this form closes.
   const [vendorsFor, setVendorsFor] = useState<VendorsJobOrder | null>(null);
   const { download, isDownloading } = useJobOrderFormDownload(workOrder);
@@ -218,6 +222,7 @@ const JobOrderDialog = ({
     setActivities(toActivityEntries(editing?.activities));
     setSaved(null);
     setSavedId(null);
+    setSavedCode(null);
   }, [open, editing]);
 
   const setValue =
@@ -227,9 +232,14 @@ const JobOrderDialog = ({
     setValues((prev) => ({ ...prev, [field]: value }));
 
   // Stays open on the saved job order, so its form can be downloaded.
-  const onSaved = async (jobOrder: JobOrderFormContent, id: number | null) => {
+  const onSaved = async (
+    jobOrder: JobOrderFormContent,
+    id: number | null,
+    code: string,
+  ) => {
     setSaved(jobOrder);
     setSavedId(id);
+    setSavedCode(code);
     await utils.jobOrderQuery.getJobOrders.invalidate({
       work_order_site_id: restorationId,
     });
@@ -261,12 +271,15 @@ const JobOrderDialog = ({
     if (editing) {
       updateJobOrder.mutate(
         { ...jobOrder, id: editing.id },
-        { onSuccess: () => onSaved(jobOrder, editing.id) },
+        { onSuccess: () => onSaved(jobOrder, editing.id, editing.code) },
       );
     } else {
       createJobOrder.mutate(
         { ...jobOrder, work_order_site_id: restorationId },
-        { onSuccess: (data: { id: number }) => onSaved(jobOrder, data.id) },
+        {
+          onSuccess: (data: { id: number; code: string }) =>
+            onSaved(jobOrder, data.id, data.code),
+        },
       );
     }
   };
@@ -301,6 +314,9 @@ const JobOrderDialog = ({
             </div>
             <p className='mt-3 text-sm font-medium text-gray-900'>
               Job order {saved.jo_number} {editing ? "updated" : "added"}
+              {savedCode && (
+                <span className='font-mono text-gray-500'> ({savedCode})</span>
+              )}
             </p>
             <p className='mt-1 max-w-sm text-xs text-gray-500'>
               Download its form to print for the installation manager's and the
