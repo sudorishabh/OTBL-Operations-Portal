@@ -211,6 +211,24 @@ export const workOrderQueryRouter = router({
           .offset(offset)
           .orderBy(...orderBy);
 
+        // Each work order's budget is its schedule of rates' total cost, as
+        // on its own page: one query for the whole page.
+        const pageIds = workOrders.map((wo) => wo.id);
+        const budgets =
+          pageIds.length === 0
+            ? []
+            : await ctx.db
+                .select({
+                  work_order_id: scheduleOfRatesTable.work_order_id,
+                  budget: sum(scheduleOfRatesTable.total_cost),
+                })
+                .from(scheduleOfRatesTable)
+                .where(inArray(scheduleOfRatesTable.work_order_id, pageIds))
+                .groupBy(scheduleOfRatesTable.work_order_id);
+        const budgetOf = new Map(
+          budgets.map((row) => [row.work_order_id, row.budget ?? "0"]),
+        );
+
         const totalPages = Math.ceil(total / limit);
         const hasMore = offset + workOrders.length < total;
 
@@ -230,6 +248,7 @@ export const workOrderQueryRouter = router({
 
         const workOrdersWithEffectiveStatus = workOrders.map((wo) => ({
           ...wo,
+          budget_amount: budgetOf.get(wo.id) ?? "0",
           status: useEffectiveStatusFilter
             ? statusFilter
             : (effectiveMap?.get(Number(wo.id)) ??
