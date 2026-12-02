@@ -43,6 +43,10 @@ const {
   CONTRACT_ORDER_TYPE,
 } = constants;
 
+// The user who added a record, kept when they are removed as unknown.
+const createdBy = () =>
+  int("created_by").references(() => userTable.id, { onDelete: "set null" });
+
 export const userTable = mysqlTable(
   "users",
   {
@@ -156,6 +160,7 @@ export const parentClientTable = mysqlTable("parent_clients", {
   gst_number: varchar("gst_number", { length: 15 }),
   contact_number: varchar("contact_number", { length: 15 }),
   email: varchar("email", { length: 320 }),
+  created_by: createdBy(),
   created_at: timestamp("created_at").notNull().defaultNow(),
   updated_at: timestamp("updated_at").notNull().defaultNow().onUpdateNow(),
 });
@@ -178,6 +183,7 @@ export const clientTable = mysqlTable("clients", {
     length: 15,
   }),
   email: varchar("email", { length: 320 }),
+  created_by: createdBy(),
   created_at: timestamp("created_at").notNull().defaultNow(),
   updated_at: timestamp("updated_at").notNull().defaultNow().onUpdateNow(),
 });
@@ -236,6 +242,7 @@ export const officeTable = mysqlTable(
     gst_number: varchar("gst_number", { length: 15 }).notNull(),
     pincode: varchar("pincode", { length: 10 }).notNull(),
     email: varchar("email", { length: 320 }).notNull(),
+    created_by: createdBy(),
     created_at: timestamp("created_at").notNull().defaultNow(),
     updated_at: timestamp("updated_at").notNull().defaultNow().onUpdateNow(),
   },
@@ -261,6 +268,7 @@ export const siteTable = mysqlTable(
       .notNull()
       .references(() => officeTable.id, { onDelete: "cascade" })
       .notNull(),
+    created_by: createdBy(),
     created_at: timestamp("created_at").notNull().defaultNow(),
     updated_at: timestamp("updated_at").notNull().defaultNow().onUpdateNow(),
   },
@@ -462,6 +470,7 @@ export const workOrderSiteTable = mysqlTable(
       .notNull()
       .default(WORK_ORDER_STATUS.PENDING),
     is_completed: boolean("isCompleted").notNull().default(false),
+    created_by: createdBy(),
     created_at: timestamp("created_at").notNull().defaultNow(),
     updated_at: timestamp("updated_at").notNull().defaultNow().onUpdateNow(),
   },
@@ -552,6 +561,7 @@ export const workOrderSiteDocsTable = mysqlTable("work_order_site_docs", {
     ],
     length: 255,
   }).notNull(),
+  created_by: createdBy(),
   created_at: timestamp("created_at").notNull().defaultNow(),
   updated_at: timestamp("updated_at").notNull().defaultNow().onUpdateNow(),
 });
@@ -583,6 +593,7 @@ export const bioremediationContSoilTable = mysqlTable("biorem_cont_soil", {
     enum: ["estimate_sub-wo", "completion"],
     length: 255,
   }).notNull(),
+  created_by: createdBy(),
   created_at: timestamp("created_at").notNull().defaultNow(),
   updated_at: timestamp("updated_at").notNull().defaultNow().onUpdateNow(),
 });
@@ -611,6 +622,7 @@ export const bioSampleTable = mysqlTable("bio_samples", {
   // The day the sample was taken; older samples only have created_at.
   sampled_on: timestamp("sampled_on"),
 
+  created_by: createdBy(),
   created_at: timestamp("created_at").notNull().defaultNow(),
   updated_at: timestamp("updated_at").notNull().defaultNow().onUpdateNow(),
 });
@@ -635,6 +647,7 @@ export const bioOilZappingTable = mysqlTable("bio_oil_zapping", {
   }),
   // The day the oil zapper was applied; older entries only have created_at.
   applied_on: timestamp("applied_on"),
+  created_by: createdBy(),
   created_at: timestamp("created_at").notNull().defaultNow(),
   updated_at: timestamp("updated_at").notNull().defaultNow().onUpdateNow(),
 });
@@ -655,6 +668,7 @@ export const contractorTable = mysqlTable(
     state: varchar("state", { length: 100 }),
     gst_number: varchar("gst_number", { length: 15 }),
     pan_number: varchar("pan_number", { length: 10 }),
+    created_by: createdBy(),
     created_at: timestamp("created_at").notNull().defaultNow(),
     updated_at: timestamp("updated_at").notNull().defaultNow().onUpdateNow(),
   },
