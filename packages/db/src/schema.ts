@@ -301,6 +301,11 @@ export const workOrderTable = mysqlTable(
     handing_over_date: timestamp("handing_over_date").notNull(),
     document_key: varchar("document_key", { length: 255 }).notNull(),
     documents: json("documents").$type<StoredDocumentRow[]>(),
+    // The mobilization certificate, uploaded once the work order is created,
+    // which records the authorization to start work.
+    mobilization_documents: json("mobilization_documents").$type<
+      StoredDocumentRow[]
+    >(),
     process_type: varchar("process_type", {
       length: 50,
     }).notNull(),
