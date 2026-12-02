@@ -12,6 +12,7 @@ import { AuthProvider } from "@/contexts/AuthContext";
 import { UserManagementProvider } from "@/contexts/UserManagementContext";
 import { WorkOrderManagementProvider } from "@/contexts/WorkOrderManagementContext";
 import { OfficeManagementProvider } from "@/contexts/OfficeManagementContext";
+import { ConfirmProvider } from "@/contexts/ConfirmContext";
 
 const Provider = ({ children }: { children: React.ReactNode }) => {
   const [queryClient] = useState(
@@ -73,7 +74,7 @@ const Provider = ({ children }: { children: React.ReactNode }) => {
           <UserManagementProvider>
             <WorkOrderManagementProvider>
               <OfficeManagementProvider>
-                {children}
+                <ConfirmProvider>{children}</ConfirmProvider>
               </OfficeManagementProvider>
             </WorkOrderManagementProvider>
           </UserManagementProvider>
