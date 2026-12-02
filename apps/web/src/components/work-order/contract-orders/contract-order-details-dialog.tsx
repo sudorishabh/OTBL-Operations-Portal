@@ -50,7 +50,11 @@ interface OrderExpense {
 }
 
 // What getContractOrderDetails sends; the app's tRPC client is untyped.
-type OrderDetails = ContractOrder & { expenses: OrderExpense[] };
+type OrderDetails = ContractOrder & {
+  expenses: OrderExpense[];
+  // Who added the order; unknown for older ones.
+  created_by_name?: string | null;
+};
 
 interface Props {
   workOrderId: number;
@@ -259,6 +263,7 @@ const ContractOrderDetailsDialog = ({
               `Dated ${format(new Date(order.order_date), "d MMM yyyy")}`,
               order.order_number && `Ref. ${order.order_number}`,
               order.invoice_number && `Invoice ${order.invoice_number}`,
+              order.created_by_name && `Added by ${order.created_by_name}`,
             ]
               .filter(Boolean)
               .join(" · ")
