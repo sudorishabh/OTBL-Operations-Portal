@@ -183,7 +183,7 @@ const RestorationPage = ({ workOrderId, from }: Props) => {
                 disableForViewer
               />
             }
-            jobOrderStatus={(jobOrder) => (
+            jobOrderPaperwork={(jobOrder) => (
               <JobOrderPaperwork
                 restorationId={restoration.id}
                 jobOrder={jobOrder}
