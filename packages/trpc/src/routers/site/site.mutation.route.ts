@@ -8,6 +8,7 @@ import { assertOfficeMember } from "../../helper/office-permissions";
 import { siteSchemas } from "@pkg/schema";
 import { CODE_PREFIX } from "@pkg/utils";
 import { nextCode } from "../../helper/record-code";
+import { creatorOf } from "../../helper/created-by";
 
 const { siteTable } = schema;
 
@@ -21,7 +22,7 @@ export const siteMutationRouter = router({
           const code = await nextCode(tx, siteTable, CODE_PREFIX.SITE);
           return tx
             .insert(siteTable)
-            .values({ ...input, code })
+            .values({ ...input, code, created_by: creatorOf(ctx) })
             .$returningId();
         });
 

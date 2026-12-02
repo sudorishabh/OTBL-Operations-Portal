@@ -31,6 +31,8 @@ export const restorationRowWhere = (workOrderId: number) =>
 
 interface RestorationWorkOrder {
   id: number;
+  // The user setting it up.
+  created_by: number | null;
   client_id: number;
   start_date: Date;
   end_date: Date;
@@ -51,6 +53,7 @@ export async function createRestorationRow(
     end_date: workOrder.end_date,
     process_type: WO_PROCESS.RESTORATION,
     status: WORK_ORDER_STATUS.PENDING,
+    created_by: workOrder.created_by,
   });
   const restorationId = Number(result.insertId);
 

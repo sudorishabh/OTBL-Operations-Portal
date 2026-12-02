@@ -11,6 +11,7 @@ import {
   createRestorationRow,
   restorationRowWhere,
 } from "./restoration-row";
+import { creatorOf } from "../../helper/created-by";
 
 const { workOrderTable, workOrderSiteTable } = schema;
 
@@ -63,7 +64,10 @@ export const restorationMutationRouter = router({
 
             return existing
               ? existing.id
-              : await createRestorationRow(tx, workOrder);
+              : await createRestorationRow(tx, {
+                  ...workOrder,
+                  created_by: creatorOf(ctx),
+                });
           });
 
           return { success: true, id };
