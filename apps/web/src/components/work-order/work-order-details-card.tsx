@@ -20,6 +20,7 @@ import {
 import { toDocuments } from "@/lib/documents";
 import { useIsAdmin } from "@/contexts/AuthContext";
 import EditWorkOrderDialog from "./edit-work-order-dialog";
+import WorkOrderMobilizationCertificate from "./work-order-mobilization-certificate";
 
 interface Props {
   workOrder: {
@@ -32,6 +33,7 @@ interface Props {
     process_type?: string | null;
     rate_contract_number?: string | null;
     documents?: unknown;
+    mobilization_documents?: unknown;
     agreement_number?: string | null;
     area?: string | null;
     remarks?: string | null;
@@ -236,6 +238,12 @@ const WorkOrderDetailsCard = ({ workOrder, stats, expenseSummary }: Props) => {
           value={workOrder.area && capitalFirstLetter(workOrder.area)}
         />
       </div>
+
+      <WorkOrderMobilizationCertificate
+        workOrderId={workOrder.id}
+        workOrderCode={workOrder.code}
+        documents={workOrder.mobilization_documents}
+      />
 
       {hasNotes && (
         <div className='flex items-start gap-2 border-t border-gray-100 px-4 sm:px-6 py-2.5 text-xs'>

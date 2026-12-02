@@ -702,6 +702,7 @@ export const workOrderQueryRouter = router({
             rate_contract_number: workOrderTable.rate_contract_number,
             document_key: workOrderTable.document_key,
             documents: workOrderTable.documents,
+            mobilization_documents: workOrderTable.mobilization_documents,
             process_type: workOrderTable.process_type,
             proposal_id: workOrderTable.proposal_id,
             area: workOrderTable.area,
