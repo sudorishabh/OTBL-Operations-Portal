@@ -698,6 +698,9 @@ export const jobOrderTable = mysqlTable(
     work_order_site_id: int("work_order_site_id")
       .notNull()
       .references(() => workOrderSiteTable.id, { onDelete: "cascade" }),
+    // The job order's own code, such as JOB-0004, numbered as it is added.
+    // It is the portal's, apart from the job number the client gives it.
+    code: varchar("code", { length: 20 }).notNull().unique(),
     jo_number: varchar("jo_number", { length: 255 }).notNull(),
     start_date: timestamp("start_date").notNull(),
     end_date: timestamp("end_date").notNull(),
