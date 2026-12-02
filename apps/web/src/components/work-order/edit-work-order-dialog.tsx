@@ -151,6 +151,7 @@ const EditWorkOrderDialog = ({ workOrder }: Props) => {
             className='h-full flex flex-col'>
             <div className='flex-1 flex flex-col justify-between h-full'>
               <WorkOrderDetailsFields
+                code={workOrder.code}
                 showProcessType={false}
                 files={files}
                 onFilesChange={(next) => {

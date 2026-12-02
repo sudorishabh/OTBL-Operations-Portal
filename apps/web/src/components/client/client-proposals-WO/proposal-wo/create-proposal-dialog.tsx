@@ -12,6 +12,7 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import CustomInput from "@/components/shared/input";
+import RecordCodeField from "@/components/shared/record-code-field";
 import OfficePicker from "@/components/shared/office-picker";
 import CustomButton from "@/components/shared/btn";
 import { trpc } from "@/lib/trpc";
@@ -198,13 +199,19 @@ const CreateProposalDialog = ({ clientId }: Props) => {
       description={
         isEditMode
           ? `Update ${editingProposal?.code ?? "the proposal"}'s details`
-          : "Add a new proposal; its code is given when it is saved"
+          : "Add a new proposal; its code is given automatically"
       }
       open={isOpenDialog}
       size='lg'
       setOpen={handleCloseDialog}>
       <Form {...form}>
         <CustomForm onSubmit={form.handleSubmit(onSubmit)}>
+          <RecordCodeField
+            kind='PROPOSAL'
+            code={isEditMode ? (editingProposal?.code ?? null) : undefined}
+            className='sm:max-w-60'
+          />
+
           <div className='grid grid-cols-1 md:grid-cols-2 gap-4'>
             <CustomInput
               control={form.control}

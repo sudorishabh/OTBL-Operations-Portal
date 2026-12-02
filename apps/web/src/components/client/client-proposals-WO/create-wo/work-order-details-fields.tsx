@@ -1,12 +1,15 @@
 "use client";
 import React from "react";
 import Input from "@/components/shared/input";
+import RecordCodeField from "@/components/shared/record-code-field";
 import DocumentsField from "@/components/shared/documents-field";
 import type { StoredDocument } from "@/lib/documents";
-import { useFormContext } from "react-hook-form";
+import { useFormContext, useWatch } from "react-hook-form";
 import ProcessTypeField from "./process-type-field";
 
 interface Props {
+  // The saved work order's code; left out when creating one.
+  code?: string | null;
   // The process type is fixed once the work order exists.
   showProcessType?: boolean;
   files: File[];
@@ -20,8 +23,10 @@ interface Props {
 
 // The work order's own details and documents, shared by the create and edit
 // forms. Reads the form from context. The work order is known by its code,
-// which has no field: the server numbers it when the work order is created.
+// numbered by the server when it is created from the financial year it
+// starts in, so a new one shows the code its start date gives it.
 const WorkOrderDetailsFields = ({
+  code,
   showProcessType = true,
   files,
   onFilesChange,
@@ -32,12 +37,20 @@ const WorkOrderDetailsFields = ({
   progress,
 }: Props) => {
   const form = useFormContext();
+  const startDate = useWatch({ control: form.control, name: "start_date" });
 
   return (
     <div className='space-y-4'>
       {showProcessType && <ProcessTypeField />}
 
       <div className='grid grid-cols-1 md:grid-cols-3 gap-4'>
+        <RecordCodeField
+          kind='WORK_ORDER'
+          code={code}
+          startDate={startDate}
+          label='Work Order Code'
+        />
+
         <Input
           control={form.control}
           fieldName='purchase_order_code'

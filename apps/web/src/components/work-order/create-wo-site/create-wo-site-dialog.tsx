@@ -6,6 +6,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { workOrderSchemas } from "@pkg/schema";
 import { capitalFirstLetter, constants } from "@pkg/utils";
 import Input from "@/components/shared/input";
+import RecordCodeField from "@/components/shared/record-code-field";
 import { format } from "date-fns";
 
 const { allActivityOptions } = constants;
@@ -427,6 +428,11 @@ const CreateWorkOrderSiteDialog = ({ workOrder, scheduleOfRates }: Props) => {
                       </div>
                     </div>
                     <div className='grid grid-cols-1 sm:grid-cols-2 gap-4'>
+                      <RecordCodeField
+                        kind='SITE'
+                        label='Site Code'
+                        className='sm:col-span-2 sm:max-w-60'
+                      />
                       <div className='col-span-1 sm:col-span-2'>
                         <Input
                           control={control}
