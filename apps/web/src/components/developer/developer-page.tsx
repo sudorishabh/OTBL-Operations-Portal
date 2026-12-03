@@ -1,15 +1,19 @@
 "use client";
 import React from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { Gauge } from "lucide-react";
+import { Gauge, Table2 } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import OverviewPanel from "./overview-panel";
+import DataBrowser from "./data-browser";
 
 // Underlined tabs along the top, as on the office page.
 const TAB_TRIGGER_CLASS =
   "group -mb-px h-auto flex-none gap-2 rounded-none border-0 border-b-2 border-transparent px-0.5 py-3 text-sm font-medium text-gray-500 shadow-none hover:text-gray-800 data-[state=active]:border-emerald-600 data-[state=active]:bg-transparent data-[state=active]:text-emerald-700 data-[state=active]:shadow-none";
 
-const TABS = [{ value: "overview", label: "Overview", Icon: Gauge }] as const;
+const TABS = [
+  { value: "overview", label: "Overview", Icon: Gauge },
+  { value: "data", label: "Data", Icon: Table2 },
+] as const;
 
 type DeveloperTab = (typeof TABS)[number]["value"];
 
@@ -25,10 +29,23 @@ const DeveloperPage = () => {
     ? (requested as DeveloperTab)
     : "overview";
 
+  // The table open in the data browser, and a link followed into it.
+  const table = searchParams.get("table");
+  const filterColumn = searchParams.get("column");
+  const filterValue = searchParams.get("value");
+  const linkFilter =
+    filterColumn && filterValue !== null
+      ? { column: filterColumn, value: filterValue }
+      : null;
+
   const openTab = (next: string, extra: Record<string, string> = {}) => {
     const params = new URLSearchParams(searchParams.toString());
     if (next === "overview") params.delete("tab");
     else params.set("tab", next);
+    if ("table" in extra) {
+      params.delete("column");
+      params.delete("value");
+    }
     for (const [key, value] of Object.entries(extra)) params.set(key, value);
     const query = params.toString();
     router.replace(query ? `${pathname}?${query}` : pathname, {
@@ -59,6 +76,19 @@ const DeveloperPage = () => {
 
       <TabsContent value='overview'>
         <OverviewPanel onOpenTable={(table) => openTab("data", { table })} />
+      </TabsContent>
+
+      <TabsContent value='data'>
+        <DataBrowser
+          tableName={table}
+          initialFilter={linkFilter}
+          onOpenTable={(next, filter) =>
+            openTab("data", {
+              table: next,
+              ...(filter ?? {}),
+            })
+          }
+        />
       </TabsContent>
     </Tabs>
   );
