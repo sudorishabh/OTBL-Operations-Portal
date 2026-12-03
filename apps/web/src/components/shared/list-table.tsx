@@ -60,6 +60,7 @@ const PILL_TONES = {
   cyan: "border-cyan-200 bg-cyan-100 text-cyan-900",
   sky: "border-sky-200 bg-sky-100 text-sky-800",
   orange: "border-orange-200 bg-orange-100 text-orange-900",
+  violet: "border-violet-200 bg-violet-100 text-violet-800",
 } as const;
 
 export type PillTone = keyof typeof PILL_TONES;

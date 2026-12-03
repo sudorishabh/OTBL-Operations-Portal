@@ -25,6 +25,7 @@ import {
 import { useHandleParams } from "@/hooks/useHandleParams";
 import { capitalFirstLetter } from "@pkg/utils";
 import { useApiError } from "@/hooks/useApiError";
+import { useIsDeveloper } from "@/contexts/AuthContext";
 
 interface CreatedCredentials {
   name: string;
@@ -142,10 +143,7 @@ const CreateUpdateUserDialog = () => {
           name: userQuery.name ?? "",
           email: userQuery.email ?? "",
           contact_number: userQuery.contact_number ?? "",
-          role: userQuery.role as
-            | "office_operator"
-            | "site_operator"
-            | "viewer",
+          role: userQuery.role as userTypes.CreateUserType["role"],
           password: "",
         });
       } else if (isAddMode) {
@@ -162,6 +160,7 @@ const CreateUpdateUserDialog = () => {
   }, [isUserSuccess, userQuery, isUserLoading, isEditMode, isAddMode, form]);
 
   const confirm = useConfirm();
+  const isDeveloper = useIsDeveloper();
   async function onSubmit(values: userTypes.CreateUserType) {
     if (isEditMode) {
       if (await confirm(saveConfirmation(values.name || "this user"))) {
@@ -383,6 +382,13 @@ const CreateUpdateUserDialog = () => {
                 { label: "Office Operator", value: "office_operator" },
                 { label: "Site Operator", value: "site_operator" },
                 { label: "Viewer", value: "viewer" },
+                // Only a developer hands out full control.
+                ...(isDeveloper
+                  ? [
+                      { label: "Admin", value: "admin" },
+                      { label: "Developer", value: "developer" },
+                    ]
+                  : []),
               ]}
               placeholder='Select role'
             />

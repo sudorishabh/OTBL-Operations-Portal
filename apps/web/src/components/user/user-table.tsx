@@ -50,6 +50,7 @@ const ALL_USERS_PAGE_SIZE = 50;
 // Office operators in cyan, like the offices they work at; site operators in
 // orange, like their sites.
 const ROLE_TONES: Record<string, PillTone> = {
+  developer: "violet",
   admin: "red",
   office_operator: "cyan",
   site_operator: "orange",
