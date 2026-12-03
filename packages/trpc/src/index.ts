@@ -32,6 +32,7 @@ import { dashboardQueryRouter } from "./routers/dashboard/dashboard.query.route"
 import { recordCodeQueryRouter } from "./routers/record-code/record-code.query.route";
 import { activityLogQueryRouter } from "./routers/activity-log/activity-log.query.route";
 import { developerQueryRouter } from "./routers/developer/developer.query.route";
+import { developerMutationRouter } from "./routers/developer/developer.mutation.route";
 import { publicProcedure } from "./middleware";
 
 export const appRouter = router({
@@ -91,6 +92,7 @@ export const appRouter = router({
   activityLogQuery: activityLogQueryRouter,
 
   developerQuery: developerQueryRouter,
+  developerMutation: developerMutationRouter,
 });
 
 export type AppRouter = typeof appRouter;
