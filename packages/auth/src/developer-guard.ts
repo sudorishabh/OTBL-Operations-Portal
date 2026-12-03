@@ -1,6 +1,6 @@
-// Keeps developers' accounts in developers' hands. Admins manage accounts
-// through Better Auth's admin API too, so it alone would let an admin make
-// themselves or someone else a developer, or change, sign out or remove one.
+// Keeps developers' accounts in developers' hands. Admins may add developers,
+// as a new user or by giving someone the role, but once someone is a
+// developer only a developer can change, sign out, remove or act as them.
 import { APIError, getSessionFromCtx } from "better-auth/api";
 import { constants } from "@pkg/utils";
 import type { HookContext } from "./login-guard";
@@ -24,20 +24,11 @@ const refuse = (message: string) => {
 };
 
 export const checkDeveloperAccounts = async (ctx: HookContext) => {
-  const isCreate = ctx.path === "/admin/create-user";
-  if (!isCreate && !USER_PATHS.has(ctx.path)) return;
+  if (!USER_PATHS.has(ctx.path)) return;
 
-  const body = (ctx.body ?? {}) as {
-    role?: unknown;
-    userId?: unknown;
-    data?: { role?: unknown };
-  };
-  const newRole = body.role ?? body.data?.role;
-  const roles = Array.isArray(newRole) ? newRole : [newRole];
-  const givesDeveloper = roles.includes(ROLES.DEVELOPER);
-
+  const body = (ctx.body ?? {}) as { userId?: unknown };
   let targetIsDeveloper = false;
-  if (!isCreate && body.userId !== undefined && body.userId !== null) {
+  if (body.userId !== undefined && body.userId !== null) {
     const target = await ctx.context.internalAdapter.findUserById(
       String(body.userId),
     );
@@ -45,15 +36,11 @@ export const checkDeveloperAccounts = async (ctx: HookContext) => {
       (target as { role?: string } | null)?.role === ROLES.DEVELOPER;
   }
 
-  if (!givesDeveloper && !targetIsDeveloper) return;
+  if (!targetIsDeveloper) return;
 
   const session = await getSessionFromCtx(ctx);
   const callerRole = (session?.user as { role?: string } | undefined)?.role;
   if (callerRole === ROLES.DEVELOPER) return;
 
-  refuse(
-    givesDeveloper
-      ? "Only a developer can make someone a developer."
-      : "Only a developer can change a developer's account.",
-  );
+  refuse("Only a developer can change a developer's account.");
 };

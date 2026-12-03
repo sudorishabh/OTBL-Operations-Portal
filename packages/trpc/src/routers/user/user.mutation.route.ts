@@ -30,16 +30,6 @@ export const userMutationRouter = router({
     .input(userSchemas.createUserSchema)
     .mutation(
       handleProtectedMutation(async ({ input, ctx }) => {
-        // Only a developer makes another developer.
-        if (
-          input.role === USER_ROLES.DEVELOPER &&
-          !isDeveloperRole(ctx.user.role)
-        ) {
-          throw forbidden("add a developer", {
-            userMessage: "Only a developer can add another developer.",
-          });
-        }
-
         const [existingUser] = await ctx.db
           .select({ id: userTable.id })
           .from(userTable)
@@ -114,11 +104,11 @@ export const userMutationRouter = router({
           });
         }
 
-        // Developers are changed, and the role given, only by developers.
+        // Admins may make someone a developer, but only a developer changes
+        // a developer's account.
         if (
           !isDeveloperRole(ctx.user.role) &&
-          (existingUser.role === USER_ROLES.DEVELOPER ||
-            role === USER_ROLES.DEVELOPER)
+          existingUser.role === USER_ROLES.DEVELOPER
         ) {
           throw forbidden("edit a developer", {
             userMessage: "Only a developer can change a developer's account.",

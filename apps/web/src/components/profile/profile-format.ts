@@ -61,7 +61,7 @@ export const ROLE_ACCESS: Record<string, RoleAccess> = {
     summary: "Full access to the portal's work and its people.",
     can: [
       "See and change every office, site, work order and vendor",
-      "Add users, change their roles and assign them to offices and sites",
+      "Add users, including admins and developers, and assign them to offices and sites",
       "Read the history of every change",
     ],
     cannot: ["Use the developer tools"],
