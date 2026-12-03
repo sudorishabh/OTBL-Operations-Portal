@@ -18,8 +18,9 @@ const ROLES = ["developer", "admin", "office_operator", "site_operator", "viewer
 const args = process.argv.slice(2).filter((arg) => arg !== "--");
 const roleAt = args.indexOf("--role");
 const role = roleAt >= 0 ? args[roleAt + 1] : "developer";
+// The first argument that is neither a flag nor the value after --role.
 const email = args.find(
-  (arg, index) => !arg.startsWith("--") && index !== roleAt + 1,
+  (arg, index) => !arg.startsWith("--") && (roleAt < 0 || index !== roleAt + 1),
 );
 
 if (!email || !ROLES.includes(role)) {
