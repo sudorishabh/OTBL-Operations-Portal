@@ -1,7 +1,7 @@
 "use client";
 import React from "react";
 import { format } from "date-fns";
-import { Check, Sprout } from "lucide-react";
+import { Check, MapPin } from "lucide-react";
 import {
   constants,
   treatmentProgress,
@@ -11,11 +11,14 @@ import {
 } from "@pkg/utils";
 import { trpc } from "@/lib/trpc";
 import { cn } from "@/lib/utils";
+import RecordCode from "@/components/shared/record-code";
 
 const { TPH_TARGET, WO_UNITS } = constants;
 
 interface Props {
   woSiteId: number;
+  siteName: string | null;
+  siteCode?: string | null;
   className?: string;
 }
 
@@ -106,9 +109,15 @@ const StageBadge = ({ stage }: { stage: TreatmentMilestoneKey | null }) => (
   </span>
 );
 
-// How far a bioremediation site's soil treatment has come: the stage it is
-// at, its TPH against the first sample and the target, and each milestone.
-const SiteTreatmentMilestones = ({ woSiteId, className }: Props) => {
+// How far one site's soil treatment has come under its bundled sub-contract:
+// the stage it is at, its TPH against the first sample and the target, and
+// each milestone.
+const SiteTreatmentMilestones = ({
+  woSiteId,
+  siteName,
+  siteCode,
+  className,
+}: Props) => {
   const bioremediationDataQuery =
     trpc.workOrderSiteQuery.getBioremediationData.useQuery(
       { work_order_site_id: woSiteId },
@@ -125,16 +134,12 @@ const SiteTreatmentMilestones = ({ woSiteId, className }: Props) => {
 
   return (
     <section className={cn("space-y-3", className)}>
-      <div className='flex flex-wrap items-start justify-between gap-2'>
-        <div className='flex flex-wrap items-baseline gap-x-2'>
-          <h3 className='flex items-center gap-1.5 text-sm font-semibold text-gray-900'>
-            <Sprout className='size-4 text-emerald-600' />
-            Treatment milestones
-          </h3>
-          <p className='text-xs text-gray-500'>
-            How far the soil&apos;s treatment has come.
-          </p>
-        </div>
+      <div className='flex flex-wrap items-center justify-between gap-2'>
+        <p className='flex min-w-0 items-center gap-1.5 text-sm font-semibold text-gray-900'>
+          <MapPin className='size-4 shrink-0 text-gray-400' />
+          {siteCode && <RecordCode code={siteCode} />}
+          <span className='truncate'>{siteName ?? "Site"}</span>
+        </p>
         <StageBadge stage={progress.stage} />
       </div>
 
