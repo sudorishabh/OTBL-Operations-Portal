@@ -1,0 +1,67 @@
+"use client";
+import React from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { Gauge } from "lucide-react";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import OverviewPanel from "./overview-panel";
+
+// Underlined tabs along the top, as on the office page.
+const TAB_TRIGGER_CLASS =
+  "group -mb-px h-auto flex-none gap-2 rounded-none border-0 border-b-2 border-transparent px-0.5 py-3 text-sm font-medium text-gray-500 shadow-none hover:text-gray-800 data-[state=active]:border-emerald-600 data-[state=active]:bg-transparent data-[state=active]:text-emerald-700 data-[state=active]:shadow-none";
+
+const TABS = [{ value: "overview", label: "Overview", Icon: Gauge }] as const;
+
+type DeveloperTab = (typeof TABS)[number]["value"];
+
+// The developer tools, a tab each. The open tab, and the table being
+// browsed, are kept in the address so a reload comes back to them.
+const DeveloperPage = () => {
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+
+  const requested = searchParams.get("tab");
+  const tab: DeveloperTab = TABS.some((item) => item.value === requested)
+    ? (requested as DeveloperTab)
+    : "overview";
+
+  const openTab = (next: string, extra: Record<string, string> = {}) => {
+    const params = new URLSearchParams(searchParams.toString());
+    if (next === "overview") params.delete("tab");
+    else params.set("tab", next);
+    for (const [key, value] of Object.entries(extra)) params.set(key, value);
+    const query = params.toString();
+    router.replace(query ? `${pathname}?${query}` : pathname, {
+      scroll: false,
+    });
+  };
+
+  return (
+    <Tabs
+      value={tab}
+      onValueChange={(value) => openTab(value)}
+      className='gap-4'>
+      <div className='overflow-x-auto border-b border-gray-200'>
+        <TabsList
+          aria-label='Developer tools'
+          className='h-auto gap-6 rounded-none bg-transparent p-0'>
+          {TABS.map(({ value, label, Icon }) => (
+            <TabsTrigger
+              key={value}
+              value={value}
+              className={TAB_TRIGGER_CLASS}>
+              <Icon className='size-4' />
+              {label}
+            </TabsTrigger>
+          ))}
+        </TabsList>
+      </div>
+
+      <TabsContent value='overview'>
+        <OverviewPanel onOpenTable={(table) => openTab("data", { table })} />
+      </TabsContent>
+    </Tabs>
+  );
+};
+
+export default DeveloperPage;
