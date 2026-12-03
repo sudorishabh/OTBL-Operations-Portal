@@ -6,6 +6,7 @@ import {
   ArrowUpRight,
   Copy,
   Database,
+  Eye,
   Filter,
   PencilLine,
   RefreshCw,
@@ -42,6 +43,7 @@ import RowEditDialog from "./row-edit-dialog";
 import BulkEditDialog from "./bulk-edit-dialog";
 import DeleteRowsDialog from "./delete-rows-dialog";
 import ExportMenu from "./export-menu";
+import { useViewAs } from "./use-view-as";
 import type {
   DataRow,
   RowQuery,
@@ -90,6 +92,7 @@ const DataBrowser = ({
   const [editing, setEditing] = useState<DataRow | null>(null);
   const [dialog, setDialog] = useState<"bulk-edit" | "delete" | null>(null);
   const [single, setSingle] = useState<number | null>(null);
+  const { viewAs, isStarting } = useViewAs();
   const debouncedSearch = useDebounce(search, 300);
   const debouncedFilterValue = useDebounce(filterValue, 300);
 
@@ -484,6 +487,23 @@ const DataBrowser = ({
                               <Copy className='size-4' />
                               Copy as JSON
                             </DropdownMenuItem>
+                            {table.name === "users" &&
+                              row.role !== "developer" && (
+                                <DropdownMenuItem
+                                  disabled={isStarting}
+                                  onClick={() =>
+                                    viewAs({
+                                      id: row.id,
+                                      name: String(
+                                        row.name ?? `User #${row.id}`,
+                                      ),
+                                      role: String(row.role ?? ""),
+                                    })
+                                  }>
+                                  <Eye className='size-4' />
+                                  View the portal as them
+                                </DropdownMenuItem>
+                              )}
                             {table.dependents.length > 0 && (
                               <>
                                 <DropdownMenuSeparator />
