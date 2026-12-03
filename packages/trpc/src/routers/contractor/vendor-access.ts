@@ -1,5 +1,5 @@
 import { getAccessScope } from "../../access-scope";
-import { USER_ROLES } from "../../authorization";
+import { hasFullControl } from "@pkg/utils/auth";
 import { forbidden } from "../../errors";
 import type { TrpcContext } from "../../context";
 
@@ -25,7 +25,7 @@ export async function assertCanUseVendors(ctx: TrpcContext) {
 // Editing or deleting a vendor changes it for every office, so only admins
 // can.
 export function assertCanManageVendors(ctx: TrpcContext) {
-  if (ctx.user!.role !== USER_ROLES.ADMIN) {
+  if (!hasFullControl(ctx.user!.role)) {
     throw forbidden("change vendors", {
       userMessage: "Only admins can change vendors.",
     });

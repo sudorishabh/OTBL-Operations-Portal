@@ -1,6 +1,10 @@
 import { and, eq, ne } from "drizzle-orm";
 import { schema } from "@pkg/db";
-import { USER_ROLES } from "@pkg/utils/auth";
+import {
+  USER_ROLES,
+  hasFullControl,
+  isDeveloperRole,
+} from "@pkg/utils/auth";
 import { CODE_PREFIX } from "@pkg/utils";
 import { adminProcedure, protectedProcedure } from "../../middleware";
 import { router } from "../../trpc";
@@ -26,6 +30,16 @@ export const userMutationRouter = router({
     .input(userSchemas.createUserSchema)
     .mutation(
       handleProtectedMutation(async ({ input, ctx }) => {
+        // Only a developer makes another developer.
+        if (
+          input.role === USER_ROLES.DEVELOPER &&
+          !isDeveloperRole(ctx.user.role)
+        ) {
+          throw forbidden("add a developer", {
+            userMessage: "Only a developer can add another developer.",
+          });
+        }
+
         const [existingUser] = await ctx.db
           .select({ id: userTable.id })
           .from(userTable)
@@ -91,12 +105,23 @@ export const userMutationRouter = router({
           throw notFound("User", id);
         }
 
-        const isAdmin = ctx.user.role === USER_ROLES.ADMIN;
+        const isAdmin = hasFullControl(ctx.user.role);
         const isOwnProfile = ctx.user.sub === id.toString();
 
         if (!isAdmin && !isOwnProfile) {
           throw forbidden("edit this user's profile", {
             userMessage: "You can only edit your own profile.",
+          });
+        }
+
+        // Developers are changed, and the role given, only by developers.
+        if (
+          !isDeveloperRole(ctx.user.role) &&
+          (existingUser.role === USER_ROLES.DEVELOPER ||
+            role === USER_ROLES.DEVELOPER)
+        ) {
+          throw forbidden("edit a developer", {
+            userMessage: "Only a developer can change a developer's account.",
           });
         }
 

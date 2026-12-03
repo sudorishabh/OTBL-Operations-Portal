@@ -14,7 +14,11 @@ const {
   proposalTable,
 } = schema;
 
-const FULL_ACCESS_ROLES: UserRole[] = [USER_ROLES.ADMIN, USER_ROLES.VIEWER];
+const FULL_ACCESS_ROLES: UserRole[] = [
+  USER_ROLES.DEVELOPER,
+  USER_ROLES.ADMIN,
+  USER_ROLES.VIEWER,
+];
 
 export type DashboardUi =
   | { mode: "full" }
@@ -53,7 +57,7 @@ export async function getAccessScope(
   userId: number,
   globalRole: UserRole,
 ): Promise<AccessScope> {
-  if (globalRole === USER_ROLES.ADMIN || globalRole === USER_ROLES.VIEWER) {
+  if (FULL_ACCESS_ROLES.includes(globalRole)) {
     return { kind: "full" };
   }
 

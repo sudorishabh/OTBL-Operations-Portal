@@ -17,7 +17,6 @@ import {
 import { schema, type Database } from "@pkg/db";
 import {
   CODE_PREFIX,
-  constants,
   type EffectiveWorkOrderStatus,
 } from "@pkg/utils";
 import { router } from "../../trpc";
@@ -38,6 +37,7 @@ import { codeMatches } from "../../helper/record-code";
 import { buildPagination, pageOffset } from "../../helper/pagination";
 import { sorFullyConsumedSql } from "../work-order/batch-effective-work-order-status";
 import { creatorTable } from "../../helper/created-by";
+import { hasFullControl } from "@pkg/utils/auth";
 
 const {
   officeTable,
@@ -49,7 +49,6 @@ const {
   scheduleOfRatesTable,
   bioremediationContSoilTable,
 } = schema;
-const { ROLES } = constants;
 
 // How many of its newest sites each office in the list shows.
 const LATEST_SITES = 6;
@@ -123,7 +122,7 @@ export const officeQueryRouter = router({
 
       try {
         const currentUserId = Number(ctx.user!.sub);
-        const isAdmin = ctx.user!.role === ROLES.ADMIN;
+        const isAdmin = hasFullControl(ctx.user!.role);
         const scope = await getAccessScope(
           ctx.db,
           currentUserId,
@@ -382,7 +381,7 @@ export const officeQueryRouter = router({
 
       try {
         const currentUserId = Number(ctx.user!.sub);
-        const isAdmin = ctx.user!.role === ROLES.ADMIN;
+        const isAdmin = hasFullControl(ctx.user!.role);
         const scope = await getAccessScope(
           ctx.db,
           currentUserId,

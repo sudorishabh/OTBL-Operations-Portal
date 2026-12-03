@@ -39,7 +39,7 @@ import {
   hasPhysicalSite,
   siteNameOrRestoration,
 } from "../../helper/restoration";
-import { USER_ROLES } from "../../authorization";
+import { hasFullControl } from "@pkg/utils/auth";
 import {
   batchEffectiveWorkOrderStatuses,
   sorFullyConsumedSql,
@@ -759,7 +759,7 @@ export const workOrderQueryRouter = router({
 
         const workOrder = workOrders[0]!;
 
-        const canManage = ctx.user!.role === USER_ROLES.ADMIN;
+        const canManage = hasFullControl(ctx.user!.role);
 
         let approvedByName: string | null = null;
         if (workOrder.approved_by) {
