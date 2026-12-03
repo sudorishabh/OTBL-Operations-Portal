@@ -18,11 +18,16 @@ import { handleQuery } from "../../helper/typed-handler";
 import { escapeLike } from "../../helper/escape-like";
 import { buildPagination, pageOffset } from "../../helper/pagination";
 import { ACTIVITY_ENTITIES } from "../../activity/activity-entities";
+import { DEVELOPER_ENTITY } from "../../developer/developer-log";
 
 const { activityLogTable, workOrderTable } = schema;
 
 const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Use yyyy-MM-dd");
-const entities = Object.keys(ACTIVITY_ENTITIES) as [string, ...string[]];
+// Every kind of record, and changes made with the developer tools.
+const entities: [string, ...string[]] = [
+  DEVELOPER_ENTITY,
+  ...Object.keys(ACTIVITY_ENTITIES),
+];
 
 const getActivitySchema = z.object({
   page: z.number().int().min(1).default(1),

@@ -5,6 +5,7 @@ import { activityLogMiddleware } from "./activity/activity-middleware";
 import {
   isAuthenticated,
   isAdmin,
+  isDeveloper,
   isOperator,
   canWriteRecords,
   requirePermission,
@@ -20,6 +21,7 @@ export { router } from "./trpc";
 
 export {
   isAdmin,
+  isDeveloper,
   isOperator,
   canWriteRecords,
   requirePermission,
@@ -45,6 +47,8 @@ export const publicProcedure = t.procedure
 export const protectedProcedure = publicProcedure.use(isAuthenticated);
 
 export const adminProcedure = publicProcedure.use(isAdmin);
+
+export const developerProcedure = publicProcedure.use(isDeveloper);
 
 export const operatorProcedure = publicProcedure.use(isOperator);
 

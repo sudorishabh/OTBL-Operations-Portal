@@ -68,6 +68,12 @@ export const isAdmin = requirePermission(
   "set up the portal",
 );
 
+// The developer tools: bulk edits and deletes, resets and the database.
+export const isDeveloper = requirePermission(
+  { developer: ["access"] },
+  "use the developer tools",
+);
+
 // Sharing a document through a public link.
 export const isOperator = requirePermission(
   { documents: ["share"] },
