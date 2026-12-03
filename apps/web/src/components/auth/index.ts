@@ -3,4 +3,5 @@ export {
   PermissionRoute,
   MultiRoleProtectedRoute,
   AdminRoute,
+  DeveloperRoute,
 } from "./ProtectedRoute";

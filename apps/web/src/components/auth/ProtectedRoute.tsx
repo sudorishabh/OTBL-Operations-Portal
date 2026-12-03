@@ -140,6 +140,18 @@ export const AdminRoute = ({
   </PermissionRoute>
 );
 
+// The developer tools: bulk edits and deletes, resets and the database.
+export const DeveloperRoute = ({
+  children,
+  ...props
+}: Omit<PermissionRouteProps, "permissions">) => (
+  <PermissionRoute
+    permissions={{ developer: ["access"] }}
+    {...props}>
+    {children}
+  </PermissionRoute>
+);
+
 // The page's backdrop and shape rather than a spinner on a blank screen.
 const DefaultLoading = () => <RouteSkeleton />;
 

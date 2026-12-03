@@ -1,6 +1,7 @@
 "use client";
 
 import AppSidebar from "@/components/app-sidebar";
+import ImpersonationBanner from "@/components/developer/impersonation-banner";
 import {
   SidebarInset,
   SidebarProvider,
@@ -92,6 +93,7 @@ export function DashboardShell({
     <SidebarProvider defaultOpen={sidebarOpen}>
       {!hideSidebar && <AppSidebar />}
       <SidebarInset className='min-w-0'>
+        <ImpersonationBanner />
         {!hideSidebar && (
           <header className='sticky top-0 z-30 flex h-12 items-center gap-3 border-b border-gray-200 bg-cyan-900 px-3 lg:hidden'>
             <SidebarTrigger className='text-gray-100 hover:bg-emerald-600/65 hover:text-gray-100' />
