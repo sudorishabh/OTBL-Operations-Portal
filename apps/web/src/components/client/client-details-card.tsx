@@ -127,7 +127,10 @@ const ClientDetailsCard = ({ clientId }: Props) => {
                 {addedOn && (
                   <span className='inline-flex items-center gap-1.5'>
                     <CalendarDays className='size-3.5 shrink-0 text-gray-400' />
-                    Added {addedOn}
+                    Added
+                    {client.created_by_name &&
+                      ` by ${client.created_by_name} ·`}{" "}
+                    {addedOn}
                   </span>
                 )}
               </div>

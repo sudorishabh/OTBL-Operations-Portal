@@ -1,4 +1,14 @@
-import { eq, desc, asc, and, or, like, inArray, count } from "drizzle-orm";
+import {
+  eq,
+  desc,
+  asc,
+  and,
+  or,
+  like,
+  inArray,
+  count,
+  getTableColumns,
+} from "drizzle-orm";
 import { schema } from "@pkg/db";
 import { constants } from "@pkg/utils";
 import { router } from "../../trpc";
@@ -16,6 +26,7 @@ import { siteNameOrRestoration } from "../../helper/restoration";
 import { z } from "zod";
 import { fromDatabaseError, notFound } from "../../errors";
 import { getOilZapperStock } from "./oil-zapper-stock";
+import { creatorTable } from "../../helper/created-by";
 
 const getWorkOrderSiteDetailsSchema = z.object({
   work_order_site_id: z.number().positive(),
@@ -1120,14 +1131,25 @@ export const workOrderSiteQueryRouter = router({
             );
 
           const bioSamples = await ctx.db
-            .select()
+            .select({
+              ...getTableColumns(bioSampleTable),
+              created_by_name: creatorTable.name,
+            })
             .from(bioSampleTable)
+            .leftJoin(creatorTable, eq(bioSampleTable.created_by, creatorTable.id))
             .where(eq(bioSampleTable.work_order_site_id, work_order_site_id))
             .orderBy(desc(bioSampleTable.id));
 
           const oilZapping = await ctx.db
-            .select()
+            .select({
+              ...getTableColumns(bioOilZappingTable),
+              created_by_name: creatorTable.name,
+            })
             .from(bioOilZappingTable)
+            .leftJoin(
+              creatorTable,
+              eq(bioOilZappingTable.created_by, creatorTable.id),
+            )
             .where(
               eq(bioOilZappingTable.work_order_site_id, work_order_site_id),
             )

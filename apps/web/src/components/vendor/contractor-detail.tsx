@@ -8,6 +8,7 @@ import {
 } from "@pkg/utils";
 import { trpc } from "@/lib/trpc";
 import { VendorDetailSkeleton } from "@/components/skeleton/vendor/vendor-skeletons";
+import AddedBy from "@/components/shared/added-by";
 import RecordCode from "@/components/shared/record-code";
 import VendorExpensesSection from "./expenses/vendor-expenses-section";
 import { VendorJobOrdersTable, VendorOrdersTable } from "./vendor-work-tables";
@@ -83,6 +84,11 @@ const ContractorDetail = ({ contractorId }: Props) => {
                   .filter(Boolean)
                   .join(" · ") || "No contact details"}
               </p>
+              <AddedBy
+                name={contractor.created_by_name}
+                at={contractor.created_at}
+                className='mt-0.5'
+              />
             </div>
           </div>
         </div>

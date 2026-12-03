@@ -1,6 +1,5 @@
-import { and, count, desc, eq, like, or } from "drizzle-orm";
+import { and, count, desc, eq, like, or, getTableColumns } from "drizzle-orm";
 import { schema } from "@pkg/db";
-import { Site } from "@pkg/db/types";
 import { router } from "../../trpc";
 import { protectedProcedure } from "../../core";
 import {
@@ -13,6 +12,7 @@ import { siteSchemas } from "@pkg/schema";
 import { escapeLike } from "../../helper/escape-like";
 import { CODE_PREFIX } from "@pkg/utils";
 import { codeMatches } from "../../helper/record-code";
+import { creatorTable } from "../../helper/created-by";
 
 const { siteTable } = schema;
 
@@ -51,9 +51,13 @@ export const siteQueryRouter = router({
 
           const totalCount = countResult?.count ?? 0;
 
-          const sites: Site[] = await ctx.db
-            .select()
+          const sites = await ctx.db
+            .select({
+              ...getTableColumns(siteTable),
+              created_by_name: creatorTable.name,
+            })
             .from(siteTable)
+            .leftJoin(creatorTable, eq(siteTable.created_by, creatorTable.id))
             .where(whereClause)
             // The id breaks ties so sites never repeat or go missing across pages.
             .orderBy(desc(siteTable.created_at), desc(siteTable.id))

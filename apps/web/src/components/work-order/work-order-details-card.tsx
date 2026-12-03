@@ -8,6 +8,7 @@ import {
 } from "lucide-react";
 import { capitalFirstLetter, constants, formatCurrency } from "@pkg/utils";
 import { cn } from "@/lib/utils";
+import AddedBy from "@/components/shared/added-by";
 import DocumentsMenu from "@/components/shared/documents-menu";
 import {
   Empty,
@@ -39,6 +40,8 @@ interface Props {
     remarks?: string | null;
     status: "pending" | "completed";
     created_at: string;
+    // Who added the work order; unknown for older ones.
+    created_by_name?: string | null;
     updated_at: string;
     office_id: number;
     office_name: string | null;
@@ -127,6 +130,10 @@ const WorkOrderDetailsCard = ({ workOrder, stats, expenseSummary }: Props) => {
                 <CalendarDays className='size-3.5 shrink-0 text-gray-400' />
                 {startDate}
               </span>
+              <AddedBy
+                name={workOrder.created_by_name}
+                at={workOrder.created_at}
+              />
             </div>
           </div>
         </div>

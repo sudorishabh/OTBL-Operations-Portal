@@ -445,6 +445,8 @@ interface CombinedItem {
   date: string;
   tph_value?: string;
   documents: StoredDocument[];
+  // Who recorded it; unknown for older records.
+  addedBy: string | null;
   original: any;
 }
 
@@ -611,6 +613,9 @@ const CombinedList = ({
                   <div className='shrink-0 whitespace-nowrap pt-0.5 text-right'>
                     <ActivityReading item={item} />
                     <p className={LIST_SUBTEXT}>{activityDate(item)}</p>
+                    {item.addedBy && (
+                      <p className={LIST_SUBTEXT}>by {item.addedBy}</p>
+                    )}
                   </div>
                 </div>
                 {item.documents.length > 0 && (
@@ -669,6 +674,9 @@ const CombinedList = ({
                       "whitespace-nowrap text-gray-600",
                     )}>
                     {activityDate(item)}
+                    {item.addedBy && (
+                      <p className={LIST_SUBTEXT}>Added by {item.addedBy}</p>
+                    )}
                   </TableCell>
                   <TableCell className={LIST_CELL}>
                     <ActivityDocuments item={item} />
@@ -773,6 +781,7 @@ export const BioremediationSections = ({ woSiteId }: { woSiteId: number }) => {
       date: item.sampled_on ?? item.created_at,
       tph_value: item.tph_value,
       documents: toDocuments(item.documents),
+      addedBy: item.created_by_name ?? null,
       original: item,
     })),
     ...oilZapping.map((item: any) => ({
@@ -781,6 +790,7 @@ export const BioremediationSections = ({ woSiteId }: { woSiteId: number }) => {
       estimated_quantity: item.estimated_quantity,
       date: item.applied_on ?? item.created_at,
       documents: toDocuments(item.documents),
+      addedBy: item.created_by_name ?? null,
       original: item,
     })),
   ].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());

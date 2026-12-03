@@ -4,7 +4,6 @@ import {
   TREATMENT_MILESTONE_INFO,
   type TreatmentMilestoneKey,
 } from "@pkg/utils";
-import { format } from "date-fns";
 import {
   CalendarDays,
   ChevronRight,
@@ -14,6 +13,7 @@ import {
   Users,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import AddedBy from "@/components/shared/added-by";
 import { formatDateRange, scheduleNote } from "@/lib/wo-site-display";
 
 interface Site {
@@ -28,6 +28,8 @@ interface Site {
   start_date: string | null;
   end_date: string | null;
   created_at: string;
+  // Who added the site to the work order; unknown for older sites.
+  created_by_name?: string | null;
   users: { user_id: number; user_name: string }[];
   measurement_sheets?: { id: number; document_url: string }[];
   // The treatment milestone reached, or null before treatment starts.
@@ -52,11 +54,6 @@ const STATUS_STYLES: Record<Site["status"], { label: string; pill: string }> = {
 
 const MAX_VISIBLE_OPERATORS = 3;
 const MAX_VISIBLE_SHEETS = 3;
-
-const formatDate = (value: string, pattern: string) => {
-  const date = new Date(value);
-  return isNaN(date.getTime()) ? "—" : format(date, pattern);
-};
 
 // One site: where it is, its dates, who works it, its treatment stage and
 // its measurement sheets. The whole card opens the site.
@@ -173,11 +170,12 @@ const SiteCard = ({
             +{sheets.length - MAX_VISIBLE_SHEETS}
           </span>
         )}
-        <span
-          className='ml-auto shrink-0 text-[11px] text-gray-400'
-          title={formatDate(site.created_at, "MMM dd, yyyy, hh:mm a")}>
-          Added {formatDate(site.created_at, "d MMM yy")}
-        </span>
+        <AddedBy
+          name={site.created_by_name}
+          at={site.created_at}
+          plain
+          className='ml-auto shrink-0'
+        />
       </div>
     </div>
   );

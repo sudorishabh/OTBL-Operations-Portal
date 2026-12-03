@@ -26,6 +26,8 @@ export type proposalType = {
   proposal_submission_date: string;
   status: "approved" | "rejected" | "pending";
   created_by: number | null;
+  // Who added the proposal; unknown for older ones.
+  created_by_name?: string | null;
   created_at: string;
   updated_at: string;
 };

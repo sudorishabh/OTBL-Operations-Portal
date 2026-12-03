@@ -35,6 +35,7 @@ import { buildPagination, pageOffset } from "../../helper/pagination";
 import { hasPhysicalSite } from "../../helper/restoration";
 import { sorFullyConsumedSql } from "../work-order/batch-effective-work-order-status";
 import { CODE_PREFIX } from "@pkg/utils";
+import { creatorTable } from "../../helper/created-by";
 
 const {
   parentClientTable,
@@ -332,8 +333,15 @@ export const clientQueryRouter = router({
       handleQuery(async ({ input, ctx }) => {
         try {
           const [parentClient] = await ctx.db
-            .select()
+            .select({
+              ...getTableColumns(parentClientTable),
+              created_by_name: creatorTable.name,
+            })
             .from(parentClientTable)
+            .leftJoin(
+              creatorTable,
+              eq(parentClientTable.created_by, creatorTable.id),
+            )
             .where(eq(parentClientTable.id, input.parentClientId));
 
           if (!parentClient) {
@@ -623,7 +631,11 @@ export const clientQueryRouter = router({
           // clients without one. Unfiltered, a full-access user also sees
           // main clients without branches. All columns are selected, as
           // DISTINCT can only order by them.
-          const parentColumns = getTableColumns(parentClientTable);
+          const parentColumns = {
+            ...getTableColumns(parentClientTable),
+            created_by_name: creatorTable.name,
+          };
+          const creatorJoin = eq(parentClientTable.created_by, creatorTable.id);
           const offset = pageOffset(page, limit);
           const allParents = scope.kind === "full" && !isFiltered;
           const [pageParents, [parentCountRow]] = await Promise.all([
@@ -631,6 +643,7 @@ export const clientQueryRouter = router({
               ? ctx.db
                   .select(parentColumns)
                   .from(parentClientTable)
+                  .leftJoin(creatorTable, creatorJoin)
                   .orderBy(...parentClientOrder(sort))
                   .limit(limit)
                   .offset(offset)
@@ -641,6 +654,7 @@ export const clientQueryRouter = router({
                     clientTable,
                     eq(clientTable.parent_client_id, parentClientTable.id),
                   )
+                  .leftJoin(creatorTable, creatorJoin)
                   .where(clientWhere)
                   .orderBy(...parentClientOrder(sort))
                   .limit(limit)
@@ -746,12 +760,14 @@ export const clientQueryRouter = router({
           .select({
             ...getTableColumns(clientTable),
             parent_client_name: parentClientTable.name,
+            created_by_name: creatorTable.name,
           })
           .from(clientTable)
           .leftJoin(
             parentClientTable,
             eq(parentClientTable.id, clientTable.parent_client_id),
           )
+          .leftJoin(creatorTable, eq(clientTable.created_by, creatorTable.id))
           .where(eq(clientTable.id, input.clientId));
 
         if (client.length === 0) {

@@ -25,6 +25,7 @@ import { useLoadMorePages } from "@/hooks/useLoadMorePages";
 import { useDebounce } from "@/hooks/useDebounce";
 import NoFetchData from "@/components/shared/no-fetch-data";
 import PaginationSummary from "@/components/shared/pagination-summary";
+import AddedBy from "@/components/shared/added-by";
 import RecordCode from "@/components/shared/record-code";
 import {
   LIST_CELL,
@@ -129,6 +130,10 @@ const UserCard = ({ user }: { user: UserRow }) => (
         )}
       </div>
       <UserLocations user={user} />
+      <AddedBy
+        name={user.created_by_name}
+        at={user.created_at}
+      />
     </div>
     <div className='-mr-2 -mt-1'>
       <UserActions user={user} />
@@ -246,8 +251,12 @@ const UserTable = () => {
                       {capitalizeEachWord(user.name)}
                     </span>
                   </p>
-                  <div className='mt-1'>
+                  <div className='mt-1 flex flex-wrap items-center gap-x-2 gap-y-1'>
                     <RolePill role={user.role} />
+                    <AddedBy
+                      name={user.created_by_name}
+                      at={user.created_at}
+                    />
                   </div>
                 </TableCell>
                 <TableCell className={LIST_CELL}>

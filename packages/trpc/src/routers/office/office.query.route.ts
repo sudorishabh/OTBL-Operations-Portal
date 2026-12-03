@@ -12,6 +12,7 @@ import {
   sql,
   sum,
   type SQL,
+  getTableColumns,
 } from "drizzle-orm";
 import { schema, type Database } from "@pkg/db";
 import {
@@ -36,6 +37,7 @@ import { escapeLike } from "../../helper/escape-like";
 import { codeMatches } from "../../helper/record-code";
 import { buildPagination, pageOffset } from "../../helper/pagination";
 import { sorFullyConsumedSql } from "../work-order/batch-effective-work-order-status";
+import { creatorTable } from "../../helper/created-by";
 
 const {
   officeTable,
@@ -388,8 +390,12 @@ export const officeQueryRouter = router({
         );
 
         const [office] = await ctx.db
-          .select()
+          .select({
+            ...getTableColumns(officeTable),
+            created_by_name: creatorTable.name,
+          })
           .from(officeTable)
+          .leftJoin(creatorTable, eq(officeTable.created_by, creatorTable.id))
           .where(eq(officeTable.id, officeId));
         if (!office) throw notFound("Office", officeId);
 

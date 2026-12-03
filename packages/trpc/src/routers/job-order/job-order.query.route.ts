@@ -1,4 +1,4 @@
-import { asc, eq, inArray } from "drizzle-orm";
+import { asc, eq, getTableColumns, inArray } from "drizzle-orm";
 import { schema } from "@pkg/db";
 import { jobOrderSchemas } from "@pkg/schema";
 import { router } from "../../trpc";
@@ -9,6 +9,7 @@ import {
 } from "../../access-scope";
 import { fromDatabaseError } from "../../errors";
 import { handleQuery } from "../../helper/typed-handler";
+import { creatorTable } from "../../helper/created-by";
 
 const { contractorTable, jobOrderTable, jobOrderContractorTable } = schema;
 
@@ -31,8 +32,12 @@ export const jobOrderQueryRouter = router({
 
         try {
           const jobOrders = await ctx.db
-            .select()
+            .select({
+              ...getTableColumns(jobOrderTable),
+              created_by_name: creatorTable.name,
+            })
             .from(jobOrderTable)
+            .leftJoin(creatorTable, eq(jobOrderTable.created_by, creatorTable.id))
             .where(eq(jobOrderTable.work_order_site_id, input.work_order_site_id))
             .orderBy(asc(jobOrderTable.start_date), asc(jobOrderTable.id));
           if (jobOrders.length === 0) return [];

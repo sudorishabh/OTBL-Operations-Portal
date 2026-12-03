@@ -137,7 +137,9 @@ export const SitesTable = ({
                   {site.pincode && ` · ${site.pincode}`}
                 </p>
                 <p className='text-muted-foreground'>
-                  Added {new Date(site.created_at).toLocaleDateString()}
+                  Added
+                  {site.created_by_name && ` by ${site.created_by_name} ·`}{" "}
+                  {new Date(site.created_at).toLocaleDateString()}
                 </p>
               </div>
               <div className='-mr-2 -mt-1'>{actionsFor(site)}</div>
@@ -194,6 +196,11 @@ export const SitesTable = ({
 
                   <TableCell className='text-xs text-muted-foreground'>
                     {new Date(site.created_at).toLocaleDateString()}
+                    {site.created_by_name && (
+                      <span className='block text-[11px] text-gray-400'>
+                        by {site.created_by_name}
+                      </span>
+                    )}
                   </TableCell>
                   <TableCell className='pr-4 text-right'>
                     {actionsFor(site)}

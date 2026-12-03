@@ -40,6 +40,8 @@ interface Site {
   start_date: string | null;
   end_date: string | null;
   created_at: string;
+  // Who added the site to the work order; unknown for older sites.
+  created_by_name?: string | null;
   users: { user_id: number; user_name: string }[];
   measurement_sheets?: { id: number; document_url: string }[];
   // The treatment milestone reached, or null before treatment starts.
@@ -136,7 +138,14 @@ const WOSitesTable = ({ sites, onSiteClick }: Props) => (
                       )}>
                       {name}
                     </button>
-                    {added && <p className={LIST_SUBTEXT}>Added {added}</p>}
+                    {added && (
+                      <p className={LIST_SUBTEXT}>
+                        Added{" "}
+                        {site.created_by_name &&
+                          `by ${site.created_by_name} · `}
+                        {added}
+                      </p>
+                    )}
                   </TableCell>
                   <TableCell className={LIST_CELL}>
                     <span

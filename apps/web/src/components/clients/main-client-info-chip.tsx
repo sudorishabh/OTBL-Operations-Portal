@@ -15,6 +15,8 @@ import type { ClientListItem } from "./client-list-parts";
 export type MainClientInfo = ClientListItem & {
   gst_number?: string | null;
   updated_at?: string | Date;
+  // Who added the main client; unknown for older ones.
+  created_by_name?: string | null;
   contacts_count: number;
 };
 
@@ -150,6 +152,10 @@ const MainClientDetails = ({
         <Detail
           label='Added on'
           value={formatDate(parentClient.created_at)}
+        />
+        <Detail
+          label='Added by'
+          value={parentClient.created_by_name || "Not recorded"}
         />
         <Detail
           label='Last updated'

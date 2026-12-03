@@ -6,6 +6,7 @@ import {
   desc,
   eq,
   exists,
+  getTableColumns,
   like,
   ne,
   not,
@@ -37,6 +38,7 @@ import {
   vendorExpenseWhere,
   withExpensePlaces,
 } from "./vendor-expenses";
+import { creatorTable } from "../../helper/created-by";
 
 const {
   contractorTable,
@@ -323,8 +325,15 @@ export const contractorQueryRouter = router({
 
         try {
           const [contractor] = await ctx.db
-            .select()
+            .select({
+              ...getTableColumns(contractorTable),
+              created_by_name: creatorTable.name,
+            })
             .from(contractorTable)
+            .leftJoin(
+              creatorTable,
+              eq(contractorTable.created_by, creatorTable.id),
+            )
             .where(eq(contractorTable.id, input.id));
 
           if (!contractor) {

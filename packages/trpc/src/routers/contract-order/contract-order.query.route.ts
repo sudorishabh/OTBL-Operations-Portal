@@ -4,6 +4,7 @@ import {
   count,
   desc,
   eq,
+  getTableColumns,
   gte,
   inArray,
   isNotNull,
@@ -30,6 +31,7 @@ import { escapeLike } from "../../helper/escape-like";
 import { codeMatches } from "../../helper/record-code";
 import type { TrpcContext } from "../../context";
 import { countExpensesByItem } from "./sub-contract-expenses";
+import { creatorTable } from "../../helper/created-by";
 
 const {
   siteTable,
@@ -430,8 +432,15 @@ export const contractOrderQueryRouter = router({
     .query(
       handleQuery(async ({ input, ctx }) => {
         const [order] = await ctx.db
-          .select()
+          .select({
+            ...getTableColumns(contractOrderTable),
+            created_by_name: creatorTable.name,
+          })
           .from(contractOrderTable)
+          .leftJoin(
+            creatorTable,
+            eq(contractOrderTable.created_by, creatorTable.id),
+          )
           .where(eq(contractOrderTable.id, input.id));
         if (!order) throw notFound("Contract order", input.id);
 
