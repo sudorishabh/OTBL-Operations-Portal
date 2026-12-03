@@ -25,7 +25,7 @@ import {
 import { useHandleParams } from "@/hooks/useHandleParams";
 import { capitalFirstLetter } from "@pkg/utils";
 import { useApiError } from "@/hooks/useApiError";
-import { useIsDeveloper } from "@/contexts/AuthContext";
+import { useHasAnyRole } from "@/contexts/AuthContext";
 
 interface CreatedCredentials {
   name: string;
@@ -160,7 +160,7 @@ const CreateUpdateUserDialog = () => {
   }, [isUserSuccess, userQuery, isUserLoading, isEditMode, isAddMode, form]);
 
   const confirm = useConfirm();
-  const isDeveloper = useIsDeveloper();
+  const hasFullControl = useHasAnyRole(["admin"]);
   async function onSubmit(values: userTypes.CreateUserType) {
     if (isEditMode) {
       if (await confirm(saveConfirmation(values.name || "this user"))) {
@@ -382,8 +382,8 @@ const CreateUpdateUserDialog = () => {
                 { label: "Office Operator", value: "office_operator" },
                 { label: "Site Operator", value: "site_operator" },
                 { label: "Viewer", value: "viewer" },
-                // Only a developer hands out full control.
-                ...(isDeveloper
+                // Admins and developers hand out full control.
+                ...(hasFullControl
                   ? [
                       { label: "Admin", value: "admin" },
                       { label: "Developer", value: "developer" },
