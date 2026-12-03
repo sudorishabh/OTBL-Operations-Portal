@@ -94,7 +94,7 @@ const MaintenancePanel = () => {
       <Card
         Icon={DatabaseBackup}
         title='Full backup'
-        description='Every table in one JSON file. Keep one before bulk changes or a reset.'>
+        description='Every table in one JSON file. Keep one before bulk changes or a reset, and load it back from the Import tab.'>
         <CustomButton
           text={
             backup.progress
