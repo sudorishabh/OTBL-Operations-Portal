@@ -1,4 +1,7 @@
 export const ROLES = {
+  // Everything an admin can do, plus the developer tools: bulk edits and
+  // deletes, resets, sessions and the database itself.
+  DEVELOPER: "developer",
   ADMIN: "admin",
   OFFICE_OPERATOR: "office_operator",
   SITE_OPERATOR: "site_operator",
@@ -8,6 +11,7 @@ export const ROLES = {
 export type Role = (typeof ROLES)[keyof typeof ROLES];
 
 export const ROLE_HIERARCHY: Record<Role, number> = {
+  developer: 5,
   admin: 4,
   office_operator: 2,
   site_operator: 2,
