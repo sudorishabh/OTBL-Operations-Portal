@@ -66,6 +66,7 @@ export const userTable = mysqlTable(
     role: varchar("role", {
       length: 50,
       enum: [
+        ROLES.DEVELOPER,
         ROLES.ADMIN,
         ROLES.OFFICE_OPERATOR,
         ROLES.SITE_OPERATOR,
@@ -100,8 +101,8 @@ export const sessionTable = mysqlTable(
     user_id: int("user_id")
       .notNull()
       .references(() => userTable.id, { onDelete: "cascade" }),
-    // Set by Better Auth's admin plugin when an admin signs in as someone
-    // else, which the portal doesn't do.
+    // Set by Better Auth's admin plugin when a developer sees the portal as
+    // someone else: the developer's user id.
     impersonated_by: int("impersonated_by"),
     created_at: timestamp("created_at").notNull().defaultNow(),
     updated_at: timestamp("updated_at").notNull().defaultNow().onUpdateNow(),

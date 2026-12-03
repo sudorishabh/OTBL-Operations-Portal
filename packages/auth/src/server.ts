@@ -136,7 +136,7 @@ export const createAuth = ({
       admin({
         ac,
         roles,
-        adminRoles: [ROLES.ADMIN],
+        adminRoles: [ROLES.DEVELOPER, ROLES.ADMIN],
         defaultRole: ROLES.OFFICE_OPERATOR,
         schema: {
           user: {
