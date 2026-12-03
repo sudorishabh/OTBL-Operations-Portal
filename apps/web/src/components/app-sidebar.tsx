@@ -3,7 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useMemo } from "react";
-import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
+import { PanelLeftClose, PanelLeftOpen, UserRound } from "lucide-react";
 import {
   Sidebar,
   SidebarContent,
@@ -105,6 +105,13 @@ const NavLinkSkeleton = () => (
     <Skeleton className='h-3 w-24 bg-white/15 group-data-[collapsible=icon]:hidden' />
   </SidebarMenuItem>
 );
+
+// Your own account, kept at the foot of the sidebar for every role.
+const PROFILE_LINK: NavItem = {
+  title: "My Profile",
+  link: "/profile",
+  icon: UserRound,
+};
 
 // Folds the sidebar down to its icons, or opens it back out. Ctrl/⌘ + B and
 // the sidebar's edge do the same. Phones open the sidebar from the top bar.
@@ -219,6 +226,14 @@ function AppSidebar() {
 
       <SidebarFooter className='px-3.5 pt-2 pb-3 group-data-[collapsible=icon]:px-2'>
         <SidebarMenu>
+          {isUserLoading ? (
+            <NavLinkSkeleton />
+          ) : (
+            <NavLink
+              item={PROFILE_LINK}
+              isActive={isLinkActive(PROFILE_LINK.link, page)}
+            />
+          )}
           <CollapseToggle />
           <UserMenu />
         </SidebarMenu>
