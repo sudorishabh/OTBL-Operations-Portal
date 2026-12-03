@@ -6,6 +6,11 @@ import { APIError, createAuthMiddleware, isAPIError } from "better-auth/api";
 
 const SIGN_IN_PATH = "/sign-in/email";
 
+// What a hook is given: the call, its body and Better Auth's context.
+export type HookContext = Parameters<
+  Parameters<typeof createAuthMiddleware>[0]
+>[0];
+
 export interface LoginGuardOptions {
   // How long failures count, and how long a locked account stays locked.
   windowMs: number;
@@ -22,7 +27,7 @@ export const createLoginGuard = ({ windowMs, max }: LoginGuardOptions) => {
   };
 
   // Refuses a sign-in to an account that has run out of tries.
-  const before = createAuthMiddleware(async (ctx) => {
+  const check = async (ctx: HookContext) => {
     if (ctx.path !== SIGN_IN_PATH) return;
     const email = emailOf(ctx.body);
     const entry = email ? failures.get(email) : undefined;
@@ -37,7 +42,8 @@ export const createLoginGuard = ({ windowMs, max }: LoginGuardOptions) => {
         message: `Too many failed sign-ins for this account. Try again in ${minutes} minute${minutes === 1 ? "" : "s"}.`,
       });
     }
-  });
+  };
+  const before = createAuthMiddleware(check);
 
   // Counts a failed sign-in, and forgets them once one succeeds.
   const after = createAuthMiddleware(async (ctx) => {
@@ -57,5 +63,5 @@ export const createLoginGuard = ({ windowMs, max }: LoginGuardOptions) => {
     }
   });
 
-  return { before, after };
+  return { before, after, check };
 };

@@ -1,7 +1,7 @@
 import { and, eq } from "drizzle-orm";
 import { schema } from "@pkg/db";
 import type { Database } from "@pkg/db";
-import { USER_ROLES } from "../authorization";
+import { hasFullControl } from "@pkg/utils/auth";
 import {
   appErrorToTRPCError,
   createInsufficientPermissionsError,
@@ -52,7 +52,7 @@ export async function assertOfficeMember(
   officeId: number,
 ): Promise<void> {
   const user = requireUser(ctx);
-  if (user.role === USER_ROLES.ADMIN) return;
+  if (hasFullControl(user.role)) return;
 
   if (!(await isOfficeMember(ctx.db, parseInt(user.sub), officeId))) {
     throw appErrorToTRPCError(

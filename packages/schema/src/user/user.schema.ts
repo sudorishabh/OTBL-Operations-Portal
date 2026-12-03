@@ -15,6 +15,7 @@ import {
 const { ROLES } = constants;
 
 const userRoleEnum = z.enum([
+  ROLES.DEVELOPER,
   ROLES.ADMIN,
   ROLES.OFFICE_OPERATOR,
   ROLES.SITE_OPERATOR,

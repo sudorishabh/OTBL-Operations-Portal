@@ -56,6 +56,7 @@ import {
   wos,
 } from "./dashboard-conditions";
 import { dashboardListProcedures } from "./dashboard-lists.route";
+import { hasFullControl } from "@pkg/utils/auth";
 
 // The overview's figures, each limited to what the user can see.
 
@@ -488,7 +489,7 @@ export const dashboardQueryRouter = router({
         Number(ctx.user!.sub),
         ctx.user!.role,
       );
-      const isAdmin = ctx.user!.role === ROLES.ADMIN;
+      const isAdmin = hasFullControl(ctx.user!.role);
 
       try {
         const [proposalIds, clientIds, showVendors] = await Promise.all([

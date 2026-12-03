@@ -30,13 +30,18 @@ export const useCan = (permissions: Permissions): boolean => {
   return can(user?.role, permissions);
 };
 
+// Developers can do all an admin can, so they pass wherever admins do.
 export const useHasAnyRole = (allowedRoles: string[]): boolean => {
   const { user } = useAuthContext();
   if (!user) return false;
+  if (user.role === "developer" && allowedRoles.includes("admin")) return true;
   return allowedRoles.includes(user.role);
 };
 
 export const useIsAdmin = (): boolean => useCan({ portal: ["administer"] });
+
+// Has the developer tools: bulk edits and deletes, resets and the database.
+export const useIsDeveloper = (): boolean => useCan({ developer: ["access"] });
 
 // Office operators run their offices' sites and orders; the API checks which
 // offices.

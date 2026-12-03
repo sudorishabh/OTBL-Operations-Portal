@@ -27,7 +27,7 @@ import {
 import { fromDatabaseError } from "../../errors";
 import { handleQuery } from "../../helper/typed-handler";
 import { proposalSchemas } from "@pkg/schema";
-import { USER_ROLES } from "../../authorization";
+import { hasFullControl } from "@pkg/utils/auth";
 import { escapeLike } from "../../helper/escape-like";
 import { codeMatches } from "../../helper/record-code";
 import {
@@ -292,7 +292,7 @@ export const proposalQueryRouter = router({
 
           const row = result[0]!;
 
-          const canManage = ctx.user!.role === USER_ROLES.ADMIN;
+          const canManage = hasFullControl(ctx.user!.role);
 
           return { ...row, canManage };
         } catch (error) {

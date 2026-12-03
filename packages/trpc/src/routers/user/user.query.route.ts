@@ -9,8 +9,10 @@ import {
   like,
   ne,
   not,
+  notInArray,
   or,
   sql,
+  type SQL,
 } from "drizzle-orm";
 import { schema, type Database } from "@pkg/db";
 import { CODE_PREFIX, constants } from "@pkg/utils";
@@ -43,13 +45,16 @@ type UserListFilters = {
   searchQuery?: string;
 };
 
-// The users a list shows: everyone but admins, narrowed by its search and
+// The users a list shows: everyone but admins and developers, narrowed by its search and
 // filters. Shared by the list and its counts so the two always agree.
 const userListWhere = (
   db: Database,
   { role, officeId, assignment, searchQuery }: UserListFilters,
 ) => {
-  let userQuery = not(eq(userTable.role, ROLES.ADMIN));
+  let userQuery: SQL = notInArray(userTable.role, [
+    ROLES.ADMIN,
+    ROLES.DEVELOPER,
+  ]);
 
   if (role && role !== "all") {
     userQuery = and(userQuery, eq(userTable.role, role as any)) ?? userQuery;

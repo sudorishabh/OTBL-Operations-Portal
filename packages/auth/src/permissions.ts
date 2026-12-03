@@ -20,13 +20,34 @@ export const statement = {
   documents: ["share"],
   // Setting the portal up: offices and their members, vendors and users.
   portal: ["administer"],
+  // The developer tools: bulk edits and deletes, resets and the database.
+  developer: ["access"],
 } as const;
 
 export const ac = createAccessControl(statement);
 
 export const roles = {
-  // Everything, including managing accounts. Banning and impersonation are
-  // left out, as the portal has neither.
+  // Everything an admin can do, and the developer tools, deleting users,
+  // signing anyone out and seeing the portal as another user.
+  [ROLES.DEVELOPER]: ac.newRole({
+    user: [
+      "create",
+      "list",
+      "set-role",
+      "set-password",
+      "get",
+      "update",
+      "delete",
+      "impersonate",
+    ],
+    session: ["list", "revoke", "delete"],
+    records: ["read", "write"],
+    documents: ["share"],
+    portal: ["administer"],
+    developer: ["access"],
+  }),
+  // Everything, including managing accounts. Deleting users and seeing the
+  // portal as someone else are left to developers.
   [ROLES.ADMIN]: ac.newRole({
     user: ["create", "list", "set-role", "set-password", "get", "update"],
     session: ["list", "revoke"],
