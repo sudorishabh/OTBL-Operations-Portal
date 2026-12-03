@@ -32,7 +32,8 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "db:studio": "drizzle-kit studio",
-    "db:schema": "drizzle-kit introspect:mysql"
+    "db:schema": "drizzle-kit introspect:mysql",
+    "make-developer": "node scripts/make-developer.mjs"
   },
   "dependencies": {
     "@pkg/utils": "workspace:*",
