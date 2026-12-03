@@ -337,6 +337,17 @@ export const developerMutationRouter = router({
     .mutation(
       handleProtectedMutation(async ({ input, ctx }) => {
         const table = tableOrThrow(input.table);
+        // Your own account keeps its developer role, as in bulk edits.
+        if (table.name === USERS_TABLE && input.mode === "upsert") {
+          const self = Number(ctx.user.sub);
+          const own = input.rows.find((row) => Number(row.id) === self);
+          if (own && "role" in own && own.role !== ROLES.DEVELOPER) {
+            throw forbidden("change your own role", {
+              userMessage:
+                "The file would take the developer role from your own account. Remove or change that row.",
+            });
+          }
+        }
         const result = await importIntoTable(ctx.db, table, input.rows, {
           mode: input.mode,
           keepIds: input.keepIds,
