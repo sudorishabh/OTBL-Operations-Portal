@@ -6,6 +6,7 @@ import {
   MonitorSmartphone,
   RotateCcw,
   Table2,
+  Upload,
   Wrench,
 } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -13,6 +14,7 @@ import OverviewPanel from "./overview-panel";
 import DataBrowser from "./data-browser";
 import ResetPanel from "./reset-panel";
 import SessionsPanel from "./sessions-panel";
+import ImportPanel from "./import-panel";
 import MaintenancePanel from "./maintenance-panel";
 
 // Underlined tabs along the top, as on the office page.
@@ -22,6 +24,7 @@ const TAB_TRIGGER_CLASS =
 const TABS = [
   { value: "overview", label: "Overview", Icon: Gauge },
   { value: "data", label: "Data", Icon: Table2 },
+  { value: "import", label: "Import", Icon: Upload },
   { value: "sessions", label: "Sessions", Icon: MonitorSmartphone },
   { value: "reset", label: "Reset", Icon: RotateCcw },
   { value: "maintenance", label: "Maintenance", Icon: Wrench },
@@ -101,6 +104,10 @@ const DeveloperPage = () => {
             })
           }
         />
+      </TabsContent>
+
+      <TabsContent value='import'>
+        <ImportPanel />
       </TabsContent>
 
       <TabsContent value='sessions'>
