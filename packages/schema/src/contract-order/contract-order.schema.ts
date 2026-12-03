@@ -229,3 +229,8 @@ export const findOrderableSitesSchema = z.object({
 export const getSiteContractOrderItemsSchema = z.object({
   work_order_site_id: positiveIntValidator,
 });
+
+// The sites of a work order that already have their bundled sub-contract.
+export const getBundledSubContractSitesSchema = z.object({
+  work_order_id: positiveIntValidator,
+});
