@@ -3,11 +3,13 @@
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { admin, bearer } from "better-auth/plugins";
+import { createAuthMiddleware } from "better-auth/api";
 import bcrypt from "bcrypt";
 import { schema, type Database } from "@pkg/db";
 import { constants } from "@pkg/utils";
 import { ac, roles } from "./permissions";
 import { createLoginGuard, type LoginGuardOptions } from "./login-guard";
+import { checkDeveloperAccounts } from "./developer-guard";
 
 const { ROLES } = constants;
 
@@ -131,7 +133,13 @@ export const createAuth = ({
     // The API limits sign-in attempts per address in front of these routes,
     // and the login guard per account.
     rateLimit: { enabled: false },
-    hooks: { before: guard.before, after: guard.after },
+    hooks: {
+      before: createAuthMiddleware(async (ctx) => {
+        await checkDeveloperAccounts(ctx);
+        await guard.check(ctx);
+      }),
+      after: guard.after,
+    },
     plugins: [
       admin({
         ac,
