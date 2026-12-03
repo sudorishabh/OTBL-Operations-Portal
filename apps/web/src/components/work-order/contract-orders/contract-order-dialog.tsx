@@ -298,6 +298,28 @@ const ContractOrderDialog = ({
     );
   };
 
+  // A site takes one bundled sub-contract, whose items each take a single
+  // expense and on which its treatment milestones are followed. The chosen
+  // sites another such order already has, by its code.
+  const bundledSitesQuery =
+    trpc.contractOrderQuery.getBundledSubContractSites.useQuery(
+      { work_order_id: workOrderId },
+      { enabled: open },
+    );
+  const takenSites =
+    !isPurchase && singleExpense
+      ? chosenSiteIds.flatMap((siteId) => {
+          const other = (bundledSitesQuery.data ?? []).find(
+            (row: { work_order_site_id: number; order_id: number }) =>
+              String(row.work_order_site_id) === siteId &&
+              row.order_id !== editing?.id,
+          );
+          return other
+            ? [{ name: siteItems[siteId]?.name ?? "Site", code: other.code }]
+            : [];
+        })
+      : [];
+
   // Switching type keeps the rows whose items the new type takes, with their
   // ids so their expenses stay linked, such as an older purchase order's JCB
   // becoming a sub-contract's. With none, the sites stay chosen.
@@ -337,6 +359,7 @@ const ContractOrderDialog = ({
       }),
       utils.contractOrderQuery.getSiteContractOrderItems.invalidate(),
       utils.contractOrderQuery.getContractOrderDetails.invalidate(),
+      utils.contractOrderQuery.getBundledSubContractSites.invalidate(),
       // A purchase order's cost is recorded at its sites.
       utils.expenseQuery.getExpenses.invalidate(),
       utils.expenseQuery.getExpenseSummary.invalidate(),
@@ -399,6 +422,12 @@ const ContractOrderDialog = ({
 
   const confirm = useConfirm();
   const save = async () => {
+    if (takenSites.length > 0) {
+      toast.error(
+        "A site can have only one bundled sub-contract. Leave out the sites that already have one, or turn off one expense per requirement.",
+      );
+      return;
+    }
     const order = {
       type,
       order_date: orderDate ? new Date(orderDate) : undefined,
@@ -782,11 +811,24 @@ const ContractOrderDialog = ({
                   </span>
                   <span className='block text-xs text-gray-500'>
                     {singleExpense
-                      ? "Each requirement takes one expense at its site, with the total quantity, such as JCB 70 hours. The sub-contract goes to one vendor."
+                      ? "Each requirement takes one expense at its site, with the total quantity, such as JCB 70 hours. The sub-contract goes to one vendor, and its sites' treatment milestones are followed on it. A site takes one such sub-contract."
                       : "Each requirement takes as many expenses at its site as needed, each with its own quantity, such as JCB 20 hours, then 50 hours."}
                   </span>
                 </label>
               </div>
+              {takenSites.length > 0 && (
+                <div className='flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2.5 text-xs text-amber-800'>
+                  <AlertTriangle className='mt-0.5 size-3.5 shrink-0' />
+                  <p>
+                    A site can have only one bundled sub-contract, and{" "}
+                    {takenSites
+                      .map((site) => `${site.name} has ${site.code}`)
+                      .join(", ")}
+                    . Leave {takenSites.length === 1 ? "it" : "them"} out, or
+                    turn this off.
+                  </p>
+                </div>
+              )}
               {chosenSiteIds.length === 0 ? (
                 <p className='rounded-lg border border-dashed px-3 py-4 text-center text-xs text-gray-400'>
                   Choose the sites the sub-contract is for, then add what it
