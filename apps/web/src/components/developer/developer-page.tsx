@@ -1,11 +1,19 @@
 "use client";
 import React from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { Gauge, RotateCcw, Table2 } from "lucide-react";
+import {
+  Gauge,
+  MonitorSmartphone,
+  RotateCcw,
+  Table2,
+  Wrench,
+} from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import OverviewPanel from "./overview-panel";
 import DataBrowser from "./data-browser";
 import ResetPanel from "./reset-panel";
+import SessionsPanel from "./sessions-panel";
+import MaintenancePanel from "./maintenance-panel";
 
 // Underlined tabs along the top, as on the office page.
 const TAB_TRIGGER_CLASS =
@@ -14,7 +22,9 @@ const TAB_TRIGGER_CLASS =
 const TABS = [
   { value: "overview", label: "Overview", Icon: Gauge },
   { value: "data", label: "Data", Icon: Table2 },
+  { value: "sessions", label: "Sessions", Icon: MonitorSmartphone },
   { value: "reset", label: "Reset", Icon: RotateCcw },
+  { value: "maintenance", label: "Maintenance", Icon: Wrench },
 ] as const;
 
 type DeveloperTab = (typeof TABS)[number]["value"];
@@ -93,8 +103,16 @@ const DeveloperPage = () => {
         />
       </TabsContent>
 
+      <TabsContent value='sessions'>
+        <SessionsPanel />
+      </TabsContent>
+
       <TabsContent value='reset'>
         <ResetPanel />
+      </TabsContent>
+
+      <TabsContent value='maintenance'>
+        <MaintenancePanel />
       </TabsContent>
     </Tabs>
   );
