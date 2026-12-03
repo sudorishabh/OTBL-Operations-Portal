@@ -12,6 +12,7 @@ import {
 } from "../../errors";
 import { handleMutation } from "../../helper/typed-handler";
 import { nextCode } from "../../helper/record-code";
+import { creatorOf } from "../../helper/created-by";
 
 const { officeTable, officeUserTable, userTable } = schema;
 const { ROLES } = constants;
@@ -28,6 +29,7 @@ export const officeMutationRouter = router({
           const result = await tx.insert(officeTable).values({
             ...officeData,
             code,
+            created_by: creatorOf(ctx),
             name: officeData.name.trim().toLowerCase(),
             city: officeData.city.trim().toLowerCase(),
             state: officeData.state.trim().toLowerCase(),

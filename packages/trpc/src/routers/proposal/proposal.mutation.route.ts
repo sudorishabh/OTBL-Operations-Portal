@@ -7,6 +7,7 @@ import { notFound, fromDatabaseError, businessRule } from "../../errors";
 import { handleMutation } from "../../helper/typed-handler";
 import { nextCode } from "../../helper/record-code";
 import { proposalSchemas } from "@pkg/schema";
+import { creatorOf } from "../../helper/created-by";
 
 const { proposalTable, clientTable, officeTable } = schema;
 
@@ -49,6 +50,7 @@ export const proposalMutationRouter = router({
             const [result] = await tx.insert(proposalTable).values({
               ...input,
               code,
+              created_by: creatorOf(ctx),
               // Legacy single-document column, kept until it is dropped.
               document_key: input.documents[0]!.url,
               status: constants.PROPOSAL_STATUS.PENDING,

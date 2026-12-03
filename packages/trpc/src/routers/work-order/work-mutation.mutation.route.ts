@@ -21,6 +21,7 @@ import {
   syncRestorationCompletion,
 } from "../restoration/restoration-row";
 import { nextWorkOrderCode } from "./work-order-code";
+import { creatorOf } from "../../helper/created-by";
 
 // Allowance for decimal rounding when checking transport slab totals.
 const SLAB_EPSILON = 0.005;
@@ -153,6 +154,7 @@ export const workOrderMutationRouter = router({
                 client_id: input.client_id,
                 start_date: workOrderData.start_date,
                 end_date: workOrderData.end_date,
+                created_by: creatorOf(ctx),
               });
             }
 
@@ -445,6 +447,7 @@ export const workOrderMutationRouter = router({
               ...input.new_site,
               code: await nextCode(tx, siteTable, CODE_PREFIX.SITE),
               office_id: officeId,
+              created_by: creatorOf(ctx),
             });
             siteId = siteResult.insertId;
           }
@@ -489,6 +492,7 @@ export const workOrderMutationRouter = router({
               end_date: input.end_date ?? null,
               process_type: constants.WO_PROCESS.BIOREMEDIATION,
               status: "pending",
+              created_by: creatorOf(ctx),
             });
 
             const workOrderSiteId = result.insertId;

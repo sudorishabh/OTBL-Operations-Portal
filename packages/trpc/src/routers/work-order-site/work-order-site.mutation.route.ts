@@ -26,6 +26,7 @@ import {
 import { createSharePointService } from "../sharepoint/sharepoint.service";
 import { syncBioremediationCompletion } from "./bioremediation-completion";
 import { getOilZapperStock, OIL_ZAPPER_EPSILON } from "./oil-zapper-stock";
+import { creatorOf } from "../../helper/created-by";
 
 const createSiteActivitySchema = z.object({
   work_order_site_id: z.number().positive(),
@@ -339,6 +340,7 @@ export const workOrderSiteMutationRouter = router({
             document_url,
             document_id,
             type: "measurement_sheet",
+            created_by: creatorOf(ctx),
           });
 
           return {
@@ -455,6 +457,7 @@ export const workOrderSiteMutationRouter = router({
           document_url,
           document_id,
           type: type as any,
+          created_by: creatorOf(ctx),
         } as any);
 
         return {
@@ -547,6 +550,7 @@ export const workOrderSiteMutationRouter = router({
                 work_order_site_id,
                 type: type as any,
                 document_url: url,
+                created_by: creatorOf(ctx),
               });
             }
           };
@@ -600,6 +604,7 @@ export const workOrderSiteMutationRouter = router({
               site_activity_id: siteActivityId,
               type: activityType as any,
               ...data,
+              created_by: creatorOf(ctx),
             } as any);
           }
 
@@ -648,6 +653,7 @@ export const workOrderSiteMutationRouter = router({
           tph_value: input.tph_value,
           application_month: input.application_month,
           sampled_on: input.sampled_on ? new Date(input.sampled_on) : new Date(),
+          created_by: creatorOf(ctx),
         });
         // A TPH below the target completes the site.
         await syncBioremediationCompletion(ctx.db, input.work_order_site_id);
@@ -715,6 +721,7 @@ export const workOrderSiteMutationRouter = router({
           document_url: input.documents[0]!.url,
           estimated_quantity: requested.toFixed(2),
           applied_on: input.applied_on ? new Date(input.applied_on) : new Date(),
+          created_by: creatorOf(ctx),
         });
         return {
           success: true,
@@ -770,6 +777,7 @@ export const workOrderSiteMutationRouter = router({
                 data.map((sample) => ({
                   work_order_site_id,
                   ...sample,
+                  created_by: creatorOf(ctx),
                 })),
               );
             }
@@ -844,6 +852,7 @@ export const workOrderSiteMutationRouter = router({
                   work_order_site_id,
                   document_url: item.document_url,
                   estimated_quantity: capped.toFixed(2),
+                  created_by: creatorOf(ctx),
                 });
               }
 
@@ -917,6 +926,7 @@ export const workOrderSiteMutationRouter = router({
               estimated_quantity: data.estimated_quantity,
               amount: data.amount,
               transportation_km: data.transportation_km,
+              created_by: creatorOf(ctx),
             });
           }
         };

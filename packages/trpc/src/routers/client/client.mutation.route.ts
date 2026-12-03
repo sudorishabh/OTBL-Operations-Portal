@@ -7,6 +7,7 @@ import { CODE_PREFIX } from "@pkg/utils";
 import { notFound, alreadyExists, fromDatabaseError } from "../../errors";
 import { handleMutation } from "../../helper/typed-handler";
 import { nextCode } from "../../helper/record-code";
+import { creatorOf } from "../../helper/created-by";
 
 const { parentClientTable, clientTable, clientContactTable } = schema;
 
@@ -68,7 +69,7 @@ export const clientMutationRouter = router({
             );
             const result = await tx
               .insert(parentClientTable)
-              .values({ ...parentClient, code });
+              .values({ ...parentClient, code, created_by: creatorOf(ctx) });
             const id = result[0].insertId;
 
             if (contacts && contacts.length > 0) {
@@ -181,7 +182,9 @@ export const clientMutationRouter = router({
       try {
         const clientId = await ctx.db.transaction(async (tx) => {
           const code = await nextCode(tx, clientTable, CODE_PREFIX.CLIENT);
-          const result = await tx.insert(clientTable).values({ ...input, code });
+          const result = await tx
+            .insert(clientTable)
+            .values({ ...input, code, created_by: creatorOf(ctx) });
           return result[0].insertId;
         });
 
@@ -206,7 +209,7 @@ export const clientMutationRouter = router({
             const code = await nextCode(tx, clientTable, CODE_PREFIX.CLIENT);
             const clientResult = await tx
               .insert(clientTable)
-              .values({ ...input.client, code });
+              .values({ ...input.client, code, created_by: creatorOf(ctx) });
             const id = clientResult[0].insertId;
 
             if (input.contacts && input.contacts.length > 0) {

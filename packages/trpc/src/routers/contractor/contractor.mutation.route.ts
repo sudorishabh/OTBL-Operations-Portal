@@ -9,6 +9,7 @@ import { CODE_PREFIX } from "@pkg/utils";
 import { z } from "zod";
 import { assertCanManageVendors, assertCanUseVendors } from "./vendor-access";
 import { nextCode } from "../../helper/record-code";
+import { creatorOf } from "../../helper/created-by";
 
 const { contractorTable } = schema;
 
@@ -34,6 +35,7 @@ export const contractorMutationRouter = router({
               .insert(contractorTable)
               .values({
                 code,
+                created_by: creatorOf(ctx),
                 name: input.name.trim(),
                 contact_number: optionalText(input.contact_number) ?? null,
                 email: optionalText(input.email) ?? null,
