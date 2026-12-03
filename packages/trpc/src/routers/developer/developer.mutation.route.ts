@@ -14,6 +14,10 @@ import {
 } from "../../developer/developer-data";
 import { rowSelection, tableName } from "../../developer/developer-schemas";
 import { logDeveloperAction } from "../../developer/developer-log";
+import {
+  importRows as importIntoTable,
+  unknownColumns,
+} from "../../developer/developer-import";
 import type { TrpcAuthenticatedContext } from "../../context";
 import type { Database } from "@pkg/db";
 
@@ -312,6 +316,53 @@ export const developerMutationRouter = router({
         });
 
         return { tables: emptied.length, usersRemoved };
+      }),
+    ),
+
+  // Loads rows read from a file into a table: added, or matched to rows
+  // already there by id and updated. A check run tries every row and keeps
+  // none; otherwise every row goes in or none does.
+  importRows: developerProcedure
+    .input(
+      z.object({
+        table: tableName,
+        rows: z.array(z.record(z.string(), z.unknown())).min(1).max(1000),
+        mode: z.enum(["insert", "upsert"]).default("insert"),
+        keepIds: z.boolean().default(false),
+        dryRun: z.boolean().default(false),
+        // The file's row number of the first row sent, for messages.
+        firstRow: z.number().int().min(1).default(1),
+      }),
+    )
+    .mutation(
+      handleProtectedMutation(async ({ input, ctx }) => {
+        const table = tableOrThrow(input.table);
+        const result = await importIntoTable(ctx.db, table, input.rows, {
+          mode: input.mode,
+          keepIds: input.keepIds,
+          dryRun: input.dryRun,
+          firstRow: input.firstRow,
+        });
+
+        if (result.saved) {
+          await logDeveloperAction(ctx, {
+            action: "created",
+            procedure: "importRows",
+            summary: `Imported ${plural(result.inserted + result.updated, "row")} into`,
+            label: table.label,
+            changes: [
+              { field: "added", from: null, to: String(result.inserted) },
+              ...(result.updated
+                ? [{ field: "updated", from: null, to: String(result.updated) }]
+                : []),
+            ],
+          });
+        }
+
+        return {
+          ...result,
+          unknownColumns: unknownColumns(table, input.rows),
+        };
       }),
     ),
 
