@@ -1,10 +1,11 @@
 "use client";
 import React from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { Gauge, Table2 } from "lucide-react";
+import { Gauge, RotateCcw, Table2 } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import OverviewPanel from "./overview-panel";
 import DataBrowser from "./data-browser";
+import ResetPanel from "./reset-panel";
 
 // Underlined tabs along the top, as on the office page.
 const TAB_TRIGGER_CLASS =
@@ -13,6 +14,7 @@ const TAB_TRIGGER_CLASS =
 const TABS = [
   { value: "overview", label: "Overview", Icon: Gauge },
   { value: "data", label: "Data", Icon: Table2 },
+  { value: "reset", label: "Reset", Icon: RotateCcw },
 ] as const;
 
 type DeveloperTab = (typeof TABS)[number]["value"];
@@ -89,6 +91,10 @@ const DeveloperPage = () => {
             })
           }
         />
+      </TabsContent>
+
+      <TabsContent value='reset'>
+        <ResetPanel />
       </TabsContent>
     </Tabs>
   );
