@@ -1,6 +1,7 @@
 import type { ComponentType, SVGProps } from "react";
 import {
   HardHat,
+  History,
   LayoutDashboard,
   ReceiptIndianRupee,
   Tent,
@@ -51,6 +52,16 @@ export const NAV_GROUPS: NavGroup[] = [
         title: "User Management",
         link: "/user",
         icon: Users,
+        hideForRoles: [
+          ROLES.OFFICE_OPERATOR,
+          ROLES.SITE_OPERATOR,
+          ROLES.VIEWER,
+        ],
+      },
+      {
+        title: "History",
+        link: "/history",
+        icon: History,
         hideForRoles: [
           ROLES.OFFICE_OPERATOR,
           ROLES.SITE_OPERATOR,

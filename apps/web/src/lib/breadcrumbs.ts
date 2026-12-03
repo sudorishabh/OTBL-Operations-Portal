@@ -12,6 +12,7 @@ const SECTIONS = {
   workOrders: { label: "Work Orders", href: "/dashboard/work-order" },
   vendors: { label: "Vendors", href: "/dashboard/vendor" },
   profile: { label: "Profile", href: "/dashboard/profile" },
+  history: { label: "History", href: "/dashboard/history" },
 } satisfies Record<string, Required<Crumb>>;
 
 export type Section = keyof typeof SECTIONS;
