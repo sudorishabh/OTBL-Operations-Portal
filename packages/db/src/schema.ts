@@ -941,3 +941,47 @@ export const workOrderSiteExpenseTable = mysqlTable(
     index("expense_start_date_idx").on(table.start_date),
   ],
 );
+
+// One value an edit changed, or a deleted record's value, as text.
+export type ActivityChangeRow = {
+  field: string;
+  from: string | null;
+  to: string | null;
+};
+
+// Every change made in the app: who made it and when, what they did to which
+// record, and for edits the values that changed. Rows stay when the record or
+// the user is removed, so they keep the names as they were.
+export const activityLogTable = mysqlTable(
+  "activity_log",
+  {
+    id: int("id").autoincrement().primaryKey(),
+    user_id: int("user_id").references(() => userTable.id, {
+      onDelete: "set null",
+    }),
+    user_name: varchar("user_name", { length: 255 }),
+    action: varchar("action", {
+      length: 20,
+      enum: ["created", "updated", "deleted"],
+    }).notNull(),
+    // The kind of record, such as work_order or job_order.
+    entity: varchar("entity", { length: 50 }).notNull(),
+    entity_id: int("entity_id"),
+    // The record's code or name when the change was made.
+    entity_label: varchar("entity_label", { length: 255 }),
+    // The work order the record belongs to, if any.
+    work_order_id: int("work_order_id"),
+    // What was done, such as "Added a job order".
+    summary: varchar("summary", { length: 255 }).notNull(),
+    // The API call that made the change.
+    procedure: varchar("procedure", { length: 120 }).notNull(),
+    changes: json("changes").$type<ActivityChangeRow[]>(),
+    created_at: timestamp("created_at").notNull().defaultNow(),
+  },
+  (table) => [
+    index("activity_created_idx").on(table.created_at),
+    index("activity_entity_idx").on(table.entity, table.entity_id),
+    index("activity_user_idx").on(table.user_id),
+    index("activity_work_order_idx").on(table.work_order_id),
+  ],
+);
