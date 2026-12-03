@@ -1,7 +1,7 @@
 "use client";
 import React from "react";
 import { MapPin } from "lucide-react";
-import { capitalFirstLetter, constants } from "@pkg/utils";
+import { capitalFirstLetter } from "@pkg/utils";
 import { trpc } from "@/lib/trpc";
 import { PageWrapper } from "@/components/wrapper/page-wrapper";
 import { workOrderChildTrail } from "@/lib/breadcrumbs";
@@ -12,9 +12,6 @@ import type { WorkOrderFrom } from "../work-order-path";
 import SiteDetailsCard from "./site-details-card";
 import SiteExecution from "./site-execution";
 import SiteAvailability from "./site-availability";
-import SiteTreatmentMilestones from "./site-treatment-milestones";
-
-const { WO_PROCESS } = constants;
 
 interface Props {
   workOrderId: string;
@@ -24,7 +21,8 @@ interface Props {
 }
 
 // A work order site's own page: its information, estimate and completion,
-// then the work carried out there.
+// then the work carried out there. A bioremediation site's treatment
+// milestones are followed on its bundled sub-contract.
 const SiteDetailsPage = ({ workOrderId, woSiteId, from }: Props) => {
   const id = Number(woSiteId);
 
@@ -104,13 +102,6 @@ const SiteDetailsPage = ({ workOrderId, woSiteId, from }: Props) => {
           isCompleted={!!siteDetails.is_completed}
           className='rounded-lg border border-gray-200 bg-white p-5'
         />
-
-        {siteDetails.process_type === WO_PROCESS.BIOREMEDIATION && (
-          <SiteTreatmentMilestones
-            woSiteId={siteDetails.id}
-            className='rounded-lg border border-gray-200 bg-white p-5'
-          />
-        )}
 
         <section className='rounded-lg border border-gray-200 bg-white p-5'>
           <SiteExecution

@@ -149,6 +149,7 @@ const ContractOrdersSection = ({ workOrderId, children }: Props) => {
             work_order_id: workOrderId,
           }),
           utils.contractOrderQuery.getSiteContractOrderItems.invalidate(),
+          utils.contractOrderQuery.getBundledSubContractSites.invalidate(),
         ]);
       },
       onError: (error: unknown) => handleError(error, { showToast: true }),

@@ -8,6 +8,7 @@ import {
   MapPin,
   Pencil,
   Receipt,
+  Sprout,
 } from "lucide-react";
 import { trpc } from "@/lib/trpc";
 import { cn } from "@/lib/utils";
@@ -29,6 +30,7 @@ import {
   type OrderItem,
 } from "./contract-order-display";
 import OrderCompletionDocuments from "./order-completion-documents";
+import SiteTreatmentMilestones from "./site-treatment-milestones";
 
 // An expense recorded against one of the order's requirements.
 interface OrderExpense {
@@ -220,11 +222,14 @@ const ContractOrderDetailsDialog = ({
   }, [order, expenses]);
 
   const sites = useMemo(() => {
-    const names = new Map<string, string>();
+    const byId = new Map<string, { label: string; code: string | null }>();
     for (const item of items) {
-      names.set(String(item.work_order_site_id), item.site_name ?? "Site");
+      byId.set(String(item.work_order_site_id), {
+        label: item.site_name ?? "Site",
+        code: item.site_code ?? null,
+      });
     }
-    return [...names].map(([value, label]) => ({ value, label }));
+    return [...byId].map(([value, site]) => ({ value, ...site }));
   }, [items]);
 
   const shownExpenses = expenses.filter(
@@ -371,6 +376,29 @@ const ContractOrderDetailsDialog = ({
               }
             />
           </div>
+
+          {/* A bundled sub-contract follows its sites' soil treatment, from
+              the first sample to TPH below the target. */}
+          {!isPurchase && order.single_expense && (
+            <section>
+              <SectionTitle
+                Icon={Sprout}
+                title='Treatment milestones'
+                meta={`How far each site's soil treatment has come since this sub-contract started on ${format(new Date(order.order_date), "d MMM yyyy")}.`}
+              />
+              <div className='space-y-3'>
+                {sites.map((site) => (
+                  <SiteTreatmentMilestones
+                    key={site.value}
+                    woSiteId={Number(site.value)}
+                    siteName={site.label}
+                    siteCode={site.code}
+                    className='rounded-lg border border-gray-200 p-4'
+                  />
+                ))}
+              </div>
+            </section>
+          )}
 
           {/* What the order asks of each site, and what has been recorded. */}
           <section>

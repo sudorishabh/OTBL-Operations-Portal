@@ -231,7 +231,10 @@ export const contractOrderQueryRouter = router({
         const term = search ? `%${escapeLike(search)}%` : undefined;
         const where = and(
           eq(workOrderSiteTable.work_order_id, input.work_order_id),
-          eq(workOrderSiteTable.process_type, constants.WO_PROCESS.BIOREMEDIATION),
+          eq(
+            workOrderSiteTable.process_type,
+            constants.WO_PROCESS.BIOREMEDIATION,
+          ),
           search && term
             ? or(
                 codeMatches(siteTable.code, CODE_PREFIX.SITE, search),
@@ -280,6 +283,50 @@ export const contractOrderQueryRouter = router({
       }),
     ),
 
+  // Each site of the work order already in a bundled sub-contract, one whose
+  // items each take a single expense, so an order form can say a site takes
+  // only one.
+  getBundledSubContractSites: protectedProcedure
+    .input(contractOrderSchemas.getBundledSubContractSitesSchema)
+    .query(
+      handleQuery(async ({ input, ctx }) => {
+        await assertCanAccessWorkOrder(
+          ctx.db,
+          await accessScope(ctx),
+          input.work_order_id,
+        );
+
+        try {
+          return await ctx.db
+            .selectDistinct({
+              work_order_site_id: contractOrderItemTable.work_order_site_id,
+              order_id: contractOrderTable.id,
+              code: contractOrderTable.code,
+            })
+            .from(contractOrderItemTable)
+            .innerJoin(
+              contractOrderTable,
+              eq(
+                contractOrderItemTable.contract_order_id,
+                contractOrderTable.id,
+              ),
+            )
+            .where(
+              and(
+                eq(contractOrderTable.work_order_id, input.work_order_id),
+                eq(
+                  contractOrderTable.type,
+                  constants.CONTRACT_ORDER_TYPE.SUB_CONTRACT,
+                ),
+                eq(contractOrderTable.single_expense, 1),
+              ),
+            );
+        } catch (error) {
+          throw fromDatabaseError(error, "Finding bundled sub-contract sites");
+        }
+      }),
+    ),
+
   // A work order's purchase orders and sub-contracts, newest first, with the
   // requirement at each site and the vendors given the order.
   getContractOrders: protectedProcedure
@@ -304,68 +351,77 @@ export const contractOrderQueryRouter = router({
         );
 
         try {
-          const [typeCounts, [allRow], [totalRow], [purchaseRow], sites, vendors] =
-            await Promise.all([
-              ctx.db
-                .select({ type: o.type, count: count() })
-                .from(o)
-                .where(filtersWhere)
-                .groupBy(o.type),
-              ctx.db.select({ count: count() }).from(o).where(inWorkOrder),
-              ctx.db.select({ count: count() }).from(o).where(where),
-              // What the purchase orders the filters leave cost in all, with
-              // GST: each one's oil zapper at its rate.
-              ctx.db
-                .select({
-                  total: sql<string>`sum(coalesce(${contractOrderItemTable.quantity}, 0) * ${o.unit_rate} * (1 + coalesce(${o.gst_percentage}, 0) / 100))`,
-                })
-                .from(contractOrderItemTable)
-                .innerJoin(o, eq(contractOrderItemTable.contract_order_id, o.id))
-                .where(
-                  and(
-                    where,
-                    eq(o.type, constants.CONTRACT_ORDER_TYPE.PURCHASE_ORDER),
-                    isNotNull(o.unit_rate),
-                  ),
+          const [
+            typeCounts,
+            [allRow],
+            [totalRow],
+            [purchaseRow],
+            sites,
+            vendors,
+          ] = await Promise.all([
+            ctx.db
+              .select({ type: o.type, count: count() })
+              .from(o)
+              .where(filtersWhere)
+              .groupBy(o.type),
+            ctx.db.select({ count: count() }).from(o).where(inWorkOrder),
+            ctx.db.select({ count: count() }).from(o).where(where),
+            // What the purchase orders the filters leave cost in all, with
+            // GST: each one's oil zapper at its rate.
+            ctx.db
+              .select({
+                total: sql<string>`sum(coalesce(${contractOrderItemTable.quantity}, 0) * ${o.unit_rate} * (1 + coalesce(${o.gst_percentage}, 0) / 100))`,
+              })
+              .from(contractOrderItemTable)
+              .innerJoin(o, eq(contractOrderItemTable.contract_order_id, o.id))
+              .where(
+                and(
+                  where,
+                  eq(o.type, constants.CONTRACT_ORDER_TYPE.PURCHASE_ORDER),
+                  isNotNull(o.unit_rate),
                 ),
-              // The sites and vendors the work order's orders name, to filter
-              // by.
-              ctx.db
-                .selectDistinct({
-                  id: workOrderSiteTable.id,
-                  name: siteTable.name,
-                  code: siteTable.code,
-                })
-                .from(contractOrderItemTable)
-                .innerJoin(o, eq(contractOrderItemTable.contract_order_id, o.id))
-                .innerJoin(
-                  workOrderSiteTable,
-                  eq(
-                    contractOrderItemTable.work_order_site_id,
-                    workOrderSiteTable.id,
-                  ),
-                )
-                .leftJoin(siteTable, eq(workOrderSiteTable.site_id, siteTable.id))
-                .where(inWorkOrder)
-                .orderBy(asc(siteTable.name)),
-              ctx.db
-                .selectDistinct({
-                  id: contractorTable.id,
-                  name: contractorTable.name,
-                  code: contractorTable.code,
-                })
-                .from(contractOrderContractorTable)
-                .innerJoin(
-                  o,
-                  eq(contractOrderContractorTable.contract_order_id, o.id),
-                )
-                .innerJoin(
-                  contractorTable,
-                  eq(contractOrderContractorTable.contractor_id, contractorTable.id),
-                )
-                .where(inWorkOrder)
-                .orderBy(asc(contractorTable.name)),
-            ]);
+              ),
+            // The sites and vendors the work order's orders name, to filter
+            // by.
+            ctx.db
+              .selectDistinct({
+                id: workOrderSiteTable.id,
+                name: siteTable.name,
+                code: siteTable.code,
+              })
+              .from(contractOrderItemTable)
+              .innerJoin(o, eq(contractOrderItemTable.contract_order_id, o.id))
+              .innerJoin(
+                workOrderSiteTable,
+                eq(
+                  contractOrderItemTable.work_order_site_id,
+                  workOrderSiteTable.id,
+                ),
+              )
+              .leftJoin(siteTable, eq(workOrderSiteTable.site_id, siteTable.id))
+              .where(inWorkOrder)
+              .orderBy(asc(siteTable.name)),
+            ctx.db
+              .selectDistinct({
+                id: contractorTable.id,
+                name: contractorTable.name,
+                code: contractorTable.code,
+              })
+              .from(contractOrderContractorTable)
+              .innerJoin(
+                o,
+                eq(contractOrderContractorTable.contract_order_id, o.id),
+              )
+              .innerJoin(
+                contractorTable,
+                eq(
+                  contractOrderContractorTable.contractor_id,
+                  contractorTable.id,
+                ),
+              )
+              .where(inWorkOrder)
+              .orderBy(asc(contractorTable.name)),
+          ]);
 
           const orders = await ctx.db
             .select()
@@ -480,7 +536,10 @@ export const contractOrderQueryRouter = router({
                   .from(workOrderSiteExpenseTable)
                   .leftJoin(
                     contractorTable,
-                    eq(workOrderSiteExpenseTable.contractor_id, contractorTable.id),
+                    eq(
+                      workOrderSiteExpenseTable.contractor_id,
+                      contractorTable.id,
+                    ),
                   )
                   .where(
                     inArray(
@@ -544,7 +603,10 @@ export const contractOrderQueryRouter = router({
             .from(contractOrderItemTable)
             .innerJoin(
               contractOrderTable,
-              eq(contractOrderItemTable.contract_order_id, contractOrderTable.id),
+              eq(
+                contractOrderItemTable.contract_order_id,
+                contractOrderTable.id,
+              ),
             )
             .where(
               eq(

@@ -1,4 +1,4 @@
-import { and, count, eq, inArray, notInArray } from "drizzle-orm";
+import { and, count, eq, inArray, ne, notInArray } from "drizzle-orm";
 import { schema } from "@pkg/db";
 import { CODE_PREFIX, constants } from "@pkg/utils";
 import { contractOrderSchemas } from "@pkg/schema";
@@ -24,6 +24,7 @@ import {
 const {
   workOrderTable,
   workOrderSiteTable,
+  siteTable,
   contractorTable,
   contractOrderTable,
   contractOrderItemTable,
@@ -182,6 +183,52 @@ async function assertOrderParts(
   }
 }
 
+// A site takes one bundled sub-contract, the one whose items each take a
+// single expense; its treatment milestones are followed on that order. Other
+// sub-contracts and purchase orders can still be added for it.
+async function assertOneBundledPerSite(
+  ctx: TrpcContext,
+  input: OrderInput,
+  orderId?: number,
+) {
+  if (!takesSingleExpense(input)) return;
+  const siteIds = [...new Set(input.items.map((i) => i.work_order_site_id))];
+
+  const conditions = [
+    eq(contractOrderTable.type, CONTRACT_ORDER_TYPE.SUB_CONTRACT),
+    eq(contractOrderTable.single_expense, 1),
+    inArray(contractOrderItemTable.work_order_site_id, siteIds),
+  ];
+  if (orderId !== undefined)
+    conditions.push(ne(contractOrderTable.id, orderId));
+
+  const taken = await ctx.db
+    .selectDistinct({
+      code: contractOrderTable.code,
+      site_name: siteTable.name,
+    })
+    .from(contractOrderItemTable)
+    .innerJoin(
+      contractOrderTable,
+      eq(contractOrderItemTable.contract_order_id, contractOrderTable.id),
+    )
+    .innerJoin(
+      workOrderSiteTable,
+      eq(contractOrderItemTable.work_order_site_id, workOrderSiteTable.id),
+    )
+    .leftJoin(siteTable, eq(workOrderSiteTable.site_id, siteTable.id))
+    .where(and(...conditions));
+
+  if (taken.length > 0) {
+    const list = taken
+      .map((row) => `${row.site_name ?? "A site"} (${row.code})`)
+      .join(", ");
+    throw businessRule(
+      `A site can have only one bundled sub-contract, and these already do: ${list}. Turn off "one expense per item" or leave those sites out.`,
+    );
+  }
+}
+
 async function getOrder(ctx: TrpcContext, id: number) {
   const [order] = await ctx.db
     .select({
@@ -255,6 +302,7 @@ export const contractOrderMutationRouter = router({
       handleMutation(async ({ input, ctx }) => {
         await assertManagesWorkOrder(ctx, input.work_order_id);
         await assertOrderParts(ctx, input.work_order_id, input);
+        await assertOneBundledPerSite(ctx, input);
 
         try {
           const id = await ctx.db.transaction(async (tx) => {
@@ -314,6 +362,11 @@ export const contractOrderMutationRouter = router({
         const order = await getOrder(ctx, input.id);
         await assertManagesWorkOrder(ctx, order.work_order_id);
         await assertOrderParts(ctx, order.work_order_id, input);
+        await assertOneBundledPerSite(
+          ctx,
+          { ...input, type: order.type },
+          input.id,
+        );
 
         const existingItems = await getOrderItems(ctx, input.id);
         const existingItemIds = existingItems.map((item) => item.id);
