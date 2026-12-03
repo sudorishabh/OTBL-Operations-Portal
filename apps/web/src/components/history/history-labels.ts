@@ -23,6 +23,7 @@ export const ENTITY_LABELS: Record<string, { one: string; many: string }> = {
   site_activity: { one: "Site activity", many: "Site activities" },
   bio_sample: { one: "Bio sample", many: "Bio samples" },
   oil_zapping: { one: "Oil zapper application", many: "Oil zapper" },
+  database: { one: "Developer tools", many: "Developer tools" },
 };
 
 export const entityName = (entity: string) =>
@@ -60,6 +61,10 @@ const FIELD_LABELS: Record<string, string> = {
   pincode: "PIN code",
   transportation_km: "Transportation (km)",
   estimated_quantity: "Quantity",
+  ids: "Rows",
+  rows: "Rows deleted",
+  tables: "Tables emptied",
+  users: "Users removed",
 };
 
 // A column's name as words: "start_date" is "Start date", and a link to
